@@ -1,0 +1,19 @@
+{"players":[
+ {"name":"Lamine Yamal","pos":"Right Winger","born":"2007-07-13","nat":"Spain","club":"Barcelona","league":"LaLiga","value":180,"valueDate":"2026-11-25"},
+ {"name":"Max Dowman","pos":"Right Winger","born":"2009-12-31","nat":"England","club":"Arsenal","league":"Premier League","value":53,"valueDate":"2026-11-25"},
+ {"name":"Bruno Guimaraes","pos":"Central Midfield","born":"1997-11-16","nat":"Brazil","club":"Arsenal","league":"Premier League","aliases":["Bruno Guimarães"]},
+ {"name":"Erling Haaland","pos":"Centre-Forward","born":"2000-07-21","nat":"Norway","club":"Manchester City","league":"Premier League"},
+ {"name":"Kylian Mbappé","pos":"Centre-Forward","born":"1998-12-20","nat":"France","club":"Real Madrid","league":"LaLiga","aliases":["Kylian Mbappe"]},
+ {"name":"Jude Bellingham","pos":"Attacking Midfield","born":"2003-06-29","nat":"England","club":"Real Madrid","league":"LaLiga"},
+ {"name":"Bukayo Saka","pos":"Right Winger","born":"2001-09-05","nat":"England","club":"Arsenal","league":"Premier League"},
+ {"name":"JJ Gabriel","pos":"Forward","nat":"England","club":"Manchester United","league":"Premier League"},
+ {"name":"Luca Williams","pos":"Winger","nat":"England","club":"Barnet","league":"Other"},
+ {"name":"Pelé","legacy":true,"pos":"Forward","nat":"Brazil","years":"1956–1977","clubs":"Santos, New York Cosmos","ebay":"Pele","aliases":["Pele"]},
+ {"name":"Diego Maradona","legacy":true,"pos":"Attacking Midfield","nat":"Argentina","years":"1976–1997","clubs":"Boca Juniors, Barcelona, Napoli"},
+ {"name":"Johan Cruyff","legacy":true,"pos":"Forward","nat":"Netherlands","years":"1964–1984","clubs":"Ajax, Barcelona"},
+ {"name":"Zinedine Zidane","legacy":true,"pos":"Attacking Midfield","nat":"France","years":"1989–2006","clubs":"Bordeaux, Juventus, Real Madrid"},
+ {"name":"Ronaldinho","legacy":true,"pos":"Attacking Midfield","nat":"Brazil","years":"1998–2015","clubs":"PSG, Barcelona, AC Milan"},
+ {"name":"Thierry Henry","legacy":true,"pos":"Forward","nat":"France","years":"1994–2014","clubs":"Monaco, Arsenal, Barcelona"},
+ {"name":"David Beckham","legacy":true,"pos":"Right Midfield","nat":"England","years":"1992–2013","clubs":"Manchester United, Real Madrid, LA Galaxy"},
+ {"name":"Ronaldo Nazário","legacy":true,"pos":"Forward","nat":"Brazil","years":"1993–2011","clubs":"PSV, Barcelona, Inter, Real Madrid","ebay":"Ronaldo Nazario","ebayMust":"Ronaldo","aliases":["Ronaldo Nazario"]}
+]}
