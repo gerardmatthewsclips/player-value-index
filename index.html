@@ -249,6 +249,7 @@ button.del{border-color:var(--accent);color:var(--accent)}
 .fresh td.up{color:var(--up)}
 .note a{color:var(--accent)}
 .hl{color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;color:var(--ink);margin:12px 0 4px;cursor:pointer}.chk input{width:20px;height:20px;margin-top:1px;accent-color:var(--accent);flex:none}
 </style>
 </head>
 <body>
@@ -326,10 +327,10 @@ button.del{border-color:var(--accent);color:var(--accent)}
         <ol>
           <li>Open a Transfermarkt list in Safari, such as <a href="https://www.transfermarkt.co.uk/spieler-statistik/wertvollstespieler/marktwertetop" target="_blank" rel="noopener noreferrer">most valuable players</a>, or a club's squad page.</li>
           <li>Select the table from the first player down to the last, tap <b>Copy</b>, and paste below.</li>
-          <li>Press <b>Build player list</b>, then <b>Copy list</b>, then <b>Open players.json</b>. On GitHub, select all the text in the file, paste over it, and press <b>Commit changes</b>. The site picks the new players up within a few minutes.</li>
+          <li>Press <b>Add these players</b>. The box clears, so you can paste the next page and add that too. When you've added every page, press <b>Copy list</b>, then <b>Open players.json</b>. On GitHub, select all the text in the file, paste over it, and press <b>Commit changes</b>. The site picks the new players up within a few minutes.</li>
         </ol>
         <textarea id="tmpaste" placeholder="Paste copied Transfermarkt rows here. Simple lines work too: Lamine Yamal, Right Winger, 19, Spain, Barcelona, £180m"></textarea>
-        <div class="btns"><button class="pri" id="tmbuild">Build player list</button></div>
+        <div class="btns"><button class="pri" id="tmbuild">Add these players</button></div>
         <div class="msg" id="tmmsg" role="status"></div>
       </section>
       <section class="imp" id="addl">
@@ -649,13 +650,12 @@ function renderData(){
   const repo=location.hostname.endsWith('github.io')?`https://github.com/${location.hostname.split('.')[0]}/${location.pathname.split('/').filter(Boolean)[0]||''}/edit/main/players.json`:'https://github.com';
   $('ghedit').href=repo;
 }
-let DRAFT=null;
+let DRAFT=null;const DRAFT_LEG=new Set();
 const draftList=()=>DRAFT||(DRAFT=RAW.map(r=>({...r})));
 function showOut(msg){
   const list=draftList();$('outbox').hidden=false;
   $('out').value=JSON.stringify({players:list},null,1).replace(/\n  +/g,' ').replace(/\{\n /g,'{').replace(/\n \}/g,'}');
   $('outsum').textContent=`${list.length} players (${list.filter(p=>p.legacy).length} legends). ${msg}`;
-  $('outbox').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function mergeIn(found){
   const list=draftList();let added=0,updated=0;
@@ -670,15 +670,16 @@ const TODAY_LOCAL=()=>new Date().toISOString().slice(0,10);
 $('tmbuild').addEventListener('click',()=>{
   const found=parse($('tmpaste').value);
   if(!found.length){$('tmmsg').textContent='No players found in that paste. Copy whole table rows, including the market value column.';return}
-  const r=mergeIn(found);$('tmmsg').textContent=`Found ${found.length}: ${r.added} new, ${r.updated} updated.`;showOut(`Added ${r.added}, updated ${r.updated}.`);
+  const r=mergeIn(found);$('tmpaste').value='';$('tmmsg').textContent=`Found ${found.length}: ${r.added} new, ${r.updated} updated. The box is clear for your next paste.`;showOut(`Last paste: ${r.added} added, ${r.updated} updated.`);$('tmpaste').focus({preventScroll:true});
 });
 $('lgadd').addEventListener('click',()=>{
   const name=$('lgn').value.trim();if(!name){$('lgmsg').textContent='Type a name first.';return}
+  DRAFT_LEG.add(keyOf(name));
   const r=mergeIn([{name,legacy:true,nat:country($('lgc').value)||$('lgc').value.trim(),pos:$('lgp').value.trim(),years:$('lgy').value.trim(),clubs:$('lgcl').value.trim()}]);
   $('lgmsg').textContent=r.added?`${name} added.`:`${name} updated.`;['lgn','lgc','lgp','lgy','lgcl'].forEach(id=>$(id).value='');showOut(`${name} ${r.added?'added':'updated'} as a legend.`);
 });
 $('copyout').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('out').value);$('outmsg').textContent='Copied. Now open players.json on GitHub, select all, paste, and commit.'}catch(e){$('out').select();$('outmsg').textContent='Select all the text above and copy it.'}});
-$('undo').addEventListener('click',()=>{DRAFT=null;$('outbox').hidden=true;$('tmmsg').textContent='';$('lgmsg').textContent=''});
+$('undo').addEventListener('click',()=>{DRAFT=null;DRAFT_LEG.clear();$('outbox').hidden=true;$('tmmsg').textContent='';$('lgmsg').textContent=''});
 
 // ---------- routing
 const VIEWS=['markets','players','news','data'];let curView='markets',prof=null;
