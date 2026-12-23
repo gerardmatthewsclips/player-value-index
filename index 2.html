@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player Value Index</title>
+<meta name="description" content="A stock market for football cards: eBay card prices against player form, updated daily.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%233d8bff%27/%3E%3Cpath d=%27M6 22l6-6 4 4 10-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:light-dark(#f3f6f4,#07090c);--ink:light-dark(#0c1a14,#e8edf2);--muted:light-dark(#52635b,#8b97a5);
+--pitch:light-dark(#0d4a35,#0d1b2e);--card:light-dark(#ffffff,#0e1217);--line:light-dark(#dbe4df,#1d242d);
+--accent:#3d8bff;--onpitch:#f2fbf6;--up:#2bd47d;--down:#ff5d55}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:linear-gradient(180deg,#0c1626,var(--bg));border-bottom:1px solid var(--line);color:var(--onpitch);position:relative;overflow:hidden}
+header.band::after{content:"";position:absolute;inset:auto -10% -60% auto;width:520px;height:520px;border:3px solid rgba(255,255,255,.06);border-radius:50%;pointer-events:none}
+h1{font:800 clamp(34px,6vw,52px)/1.05 "IBM Plex Sans Condensed",sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 22px;color:rgba(242,251,246,.8);max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:1}
+.search{flex:1 1 280px;position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;opacity:.6}
+input[type=search],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:12px}
+input[type=search]{width:100%;height:52px;padding:0 16px 0 44px}
+select{height:52px;padding:0 12px;flex:0 0 auto}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px;color:var(--muted)}
+.meta b{color:var(--ink);font:700 22px "IBM Plex Sans Condensed",sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.card{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;animation:in .25s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+.ph{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 24px "IBM Plex Sans Condensed",sans-serif;color:#fff;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.card:hover{border-color:var(--accent)}
+.flag{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:18px;line-height:1;vertical-align:-2px}
+.nat{font-size:14px;color:var(--muted);margin:0 0 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rk{position:absolute;bottom:-4px;right:-6px;background:var(--ink);color:var(--bg);font:700 12px/1 "IBM Plex Sans",sans-serif;padding:4px 6px;border-radius:8px}
+.nm{font:700 20px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 2px;overflow-wrap:anywhere}
+.pos{color:var(--muted);font-size:14px;margin:0 0 4px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.age{font-size:14px;color:var(--muted);white-space:nowrap}
+.val{font:800 26px/1 "IBM Plex Sans Condensed",sans-serif;color:var(--accent);white-space:nowrap}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:32px;text-align:center;color:var(--muted)}
+.empty h2{font:700 26px "IBM Plex Sans Condensed",sans-serif;color:var(--ink);margin:0 0 6px}
+.imp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px)}
+.imp h2{font:700 28px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 8px}
+.imp ol{margin:0 0 14px;padding-left:20px;color:var(--muted)}
+.imp a{color:var(--accent)}
+textarea{width:100%;min-height:150px;padding:12px;border-color:var(--line);resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:12px;position:relative;z-index:1}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:rgba(242,251,246,.85)}
+.filters select,.filters input{width:100%;height:46px;padding:0 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:12px}
+.ages{display:flex;gap:6px;align-items:center}.ages span{flex:none;color:rgba(242,251,246,.7)}
+.factions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;position:relative;z-index:1}
+.factions button{border-color:rgba(242,251,246,.6);color:var(--onpitch);min-height:40px}
+.active{color:rgba(242,251,246,.85);font-size:14px}
+.tape{position:sticky;top:56px;z-index:19;background:#020504;border-bottom:1px solid var(--line);overflow:hidden;height:40px;display:flex;align-items:center}
+.tape .live{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;height:100%;background:#16202c;color:var(--up)!important;color:#fff;font:700 14px "IBM Plex Sans Condensed",sans-serif;letter-spacing:.02em;z-index:1}
+.tape .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--up);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.tape .vp{overflow:hidden;flex:1;height:100%;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.track{display:flex;width:max-content;height:100%;align-items:center;animation:tape var(--dur,60s) linear infinite}
+.tape:hover .track{animation-play-state:paused}
+@keyframes tape{to{transform:translateX(-50%)}}
+.tk{display:inline-flex;align-items:baseline;gap:8px;padding:0 18px;border-right:1px solid var(--line);white-space:nowrap;font-size:15px;color:var(--ink);text-decoration:none;cursor:pointer;background:none;border-top:0;border-bottom:0;border-left:0;min-height:0;border-radius:0}
+.tk b{font:700 16px "IBM Plex Sans Condensed",sans-serif;letter-spacing:.02em}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.track{animation:none}.tape .vp{overflow-x:auto}.tape .live::before{animation:none}}
+.mkt{display:grid;gap:16px}
+.mhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.mhead h2{font:800 clamp(28px,4vw,38px)/1.05 "IBM Plex Sans Condensed",sans-serif;margin:0}
+.mhead p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat>span{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.stat b{font:800 32px/1.1 "IBM Plex Sans Condensed",sans-serif}
+.stat i{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.board{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 8px}
+.board h3{font:700 22px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 2px;display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+.board h3 small{font:600 13px "IBM Plex Sans",sans-serif;color:var(--muted)}
+.board .hint{color:var(--muted);font-size:13px;margin:0 0 8px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit;font:inherit;border-radius:0;min-height:0}
+.mrow:hover .mn{color:var(--accent)}
+.mrow .mn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .mn b{font:700 16px "IBM Plex Sans Condensed",sans-serif;margin-right:6px;letter-spacing:.02em}
+.mrow .mc{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .mp{text-align:right;font-weight:700;white-space:nowrap}
+.mrow .mx{text-align:right;font-size:14px;font-weight:700;white-space:nowrap}
+.mbar{grid-column:1/-1;height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
+.mbar i{display:block;height:100%;border-radius:4px}
+.none{color:var(--muted);font-size:14px;padding:12px 0;border-top:1px solid var(--line)}
+.news{list-style:none;margin:0;padding:0}
+.news li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;cursor:pointer}
+.news li:hover .hl{color:var(--accent)}
+.news .tag{font:700 12px "IBM Plex Sans",sans-serif;padding:3px 8px;border-radius:6px;height:fit-content;white-space:nowrap}
+.news .hl{font-weight:600;line-height:1.35}
+.news .when{grid-column:2;font-size:13px;color:var(--muted)}
+.tag.up{background:rgba(43,212,125,.15)}.tag.down{background:rgba(255,93,85,.15)}.tag.info{background:rgba(76,141,255,.18);color:#9fc0ff}
+.pchips{display:flex;gap:6px}
+.pchips button{min-height:36px;padding:0 12px;border-radius:999px;border-color:var(--line);font-size:14px}
+.pchips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cprice{font-size:14px;margin:0 0 8px;white-space:nowrap}
+.appbar{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:18px;padding:0 max(3vw,14px);background:rgba(7,9,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px "IBM Plex Sans Condensed",sans-serif;color:var(--ink);background:none;border:0;padding:0;min-height:0;cursor:pointer}
+.brand i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;font:700 13px "IBM Plex Sans Condensed",sans-serif;font-style:normal}
+.tabs{display:flex;gap:2px;height:100%}
+.tabs button,.tabbar button{border:0;border-radius:0;background:none;color:var(--muted);font:600 15px "IBM Plex Sans",sans-serif;padding:0 14px;min-height:0;height:100%;position:relative}
+.tabs button.on{color:var(--ink)}.tabs button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
+.sync{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.sync.ok::before{background:var(--up)}.sync.busy::before{background:#e0a43a}.sync.bad::before{background:var(--down)}
+.tabbar{display:none}
+@media(max-width:760px){.tabs{display:none}.brand span{display:none}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(60px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(7,9,12,.97);border-top:1px solid var(--line)}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px}
+  .tabbar button svg{width:22px;height:22px}
+  .tabbar button.on{color:var(--accent)}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
+.pagehead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.pagehead h1{font-size:clamp(30px,4.5vw,44px);margin:0}
+.pagehead p{margin:4px 0 0;color:var(--muted);max-width:65ch}
+.wire{list-style:none;margin:0;padding:0}
+.wire li{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:14px 0;border-top:1px solid var(--line)}
+.wire .wt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.wire a.hl{color:var(--ink);font-weight:600;font-size:17px;line-height:1.35;text-decoration:none}
+.wire a.hl:hover{color:var(--accent);text-decoration:underline}
+.wire .sm{color:var(--muted);font-size:15px;margin:0}
+.ptags{display:flex;gap:6px;flex-wrap:wrap}
+.ptag{font:600 13px "IBM Plex Sans",sans-serif;border:1px solid var(--line);border-radius:999px;padding:2px 10px;min-height:28px;background:none;color:var(--ink)}
+.ptag:hover{border-color:var(--accent)}
+.ntag{font:700 12px "IBM Plex Sans",sans-serif;padding:3px 8px;border-radius:6px;background:rgba(61,139,255,.16);color:#9cc2ff}
+.ntag.Transfer{background:rgba(224,164,58,.16);color:#f2c46b}.ntag.Injury{background:rgba(255,93,85,.15);color:#ff8f88}.ntag.Form{background:rgba(43,212,125,.14);color:#6fe3a5}
+.fresh{width:100%;border-collapse:collapse;font-size:15px}
+.fresh th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.fresh td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.fresh td.nm{white-space:normal;font-weight:600}
+.fresh .old{color:#e0a43a}
+.fresh button{min-height:34px;padding:0 10px;font-size:14px;border-color:var(--line)}
+.upgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:16px}
+.upgrid .imp{margin:0}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px "IBM Plex Sans",sans-serif;margin-right:8px;vertical-align:3px}
+.home{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px);grid-column:1/-1}
+.home h2{font:700 30px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 6px}
+.home p{color:var(--muted);margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-radius:999px;border-width:2px;border-color:var(--line);min-height:44px}
+.chips button:hover{border-color:var(--accent)}
+.club{font-size:14px;color:var(--muted);margin:0 0 8px}
+.prof .back{border-color:var(--line);margin-bottom:18px}
+.phead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--pitch);color:var(--onpitch);border-radius:20px;padding:clamp(18px,3vw,28px)}
+.phead .ph{width:96px;height:96px;font-size:36px}
+.phead h1{margin:0 0 4px}
+.phead .info{color:rgba(242,251,246,.85);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.phead .pv{font:800 clamp(30px,5vw,44px)/1 "IBM Plex Sans Condensed",sans-serif;color:#fff;text-align:right;white-space:nowrap}
+.phead .pv small{display:block;font:600 13px "IBM Plex Sans",sans-serif;color:rgba(242,251,246,.75)}
+.phead .pcard{margin-top:6px;font-size:15px;color:#fff}
+.phead button{border-color:rgba(242,251,246,.6);color:var(--onpitch);margin-top:10px;min-height:40px}
+@media(max-width:600px){.ml .hm{display:none}.ml button{min-width:32px;min-height:32px;padding:0 4px}.ml td:last-child,.ml th:last-child{padding-right:0}.pill{min-width:34px}table.ml{font-size:14px}.ml td,.ml th{padding:7px 4px}.phead{grid-template-columns:auto minmax(0,1fr)}.phead .pv{grid-column:1/-1;text-align:left}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;margin:16px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile span{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.tile b{font:800 30px/1.1 "IBM Plex Sans Condensed",sans-serif}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.setc{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-height:0;display:block;width:100%}
+.setc:hover,.setc.on{border-color:var(--accent)}
+.setc b{display:block;font:700 17px "IBM Plex Sans Condensed",sans-serif}
+.setc .sn{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px}
+.setc .sn strong{font:700 22px "IBM Plex Sans Condensed",sans-serif}
+.setc small{color:var(--muted);font-size:13px;display:block}
+.setc svg{display:block;width:100%;height:64px;margin:6px 0 2px}
+.retb{display:inline-block;font:700 12px "IBM Plex Sans",sans-serif;padding:2px 8px;border-radius:6px;background:rgba(224,164,58,.16);color:#f2c46b;margin-left:6px;vertical-align:3px}
+.tf{display:flex;gap:4px;margin:4px 0}.tf i{display:grid!important;place-items:center;width:28px;height:28px;border-radius:6px;font:700 15px "IBM Plex Sans",sans-serif;color:#fff}.tf .rW{background:#1e8a4c}.tf .rD{background:#6b7480}.tf .rL{background:#c2372d}
+.tile i{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,24px);margin-bottom:16px}
+.panel h2{font:700 26px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 4px}
+.panel .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+:root{--s1:light-dark(#2f6fd6,#5b95f0);--s2:light-dark(#e8493e,#f2564a);--s3:light-dark(#009884,#2fb5a6);--grid:light-dark(#e6ece9,#1f3a2d)}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.4;white-space:nowrap;display:none;z-index:2}
+.tip b{font-size:15px}
+.fig.mid{min-height:clamp(240px,34vh,340px)}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;padding:0 16px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.cardsel{display:flex;align-items:center;gap:8px;font-weight:600;margin:4px 0 8px;flex-wrap:wrap}
+.cardsel select{height:44px;border:2px solid var(--line);background:var(--bg);padding:0 10px;max-width:100%;flex:1 1 220px}
+.gt{font:700 20px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:18px 0 6px}
+.legend i.dash{background:none;border-top:3px dashed;height:0}
+.signal{border-radius:14px;padding:14px 16px;margin:6px 0 12px;background:var(--bg);border:1px solid var(--line)}
+.signal b{display:block;font:700 22px/1.15 "IBM Plex Sans Condensed",sans-serif}
+.signal span{color:var(--muted);font-size:14px}
+.signal.buy{border-left:6px solid #1e8a4c}.signal.sell{border-left:6px solid #d23f31}.signal.hold{border-left:6px solid #d9822b}
+.fig.big{min-height:clamp(320px,48vh,480px)}
+.ranges{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.ranges button{flex:none;min-height:40px;border-radius:999px;border-color:var(--line);font-size:15px;padding:0 14px}
+.ranges button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vsum{color:var(--muted);margin-left:auto}
+.ovw{position:relative;height:64px;margin-top:8px}.ovw>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.fig.flat{min-height:0!important}
+.nochart{display:grid;place-items:center;min-height:200px;color:var(--muted);text-align:center;border:2px dashed var(--line);border-radius:12px;padding:16px}
+.addm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;align-items:end}
+.addm label{font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.addm input{height:46px;padding:0 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;width:100%}
+table.ml{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+.ml th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.ml td:first-child{white-space:nowrap}
+.ml td{padding:8px;border-bottom:1px solid var(--line)}
+.ml td.n,.ml th.n{text-align:right;white-space:nowrap}
+.pill{display:inline-block;min-width:40px;text-align:center;font-weight:700;color:#fff;border-radius:8px;padding:2px 6px}
+.ml button{min-height:36px;min-width:36px;padding:0 8px;font-size:14px;border-color:var(--line)}
+.scroll{overflow-x:auto}
+.msg{margin-top:10px;min-height:1.5em;font-weight:600}
+.note{font-size:13px;color:var(--muted);margin-top:18px}
+.ov{position:fixed;inset:0;background:rgba(4,12,9,.6);display:none;place-items:center;padding:16px;z-index:10}
+.ov.on{display:grid}
+.dlg{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.dlg h2{font:700 28px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 16px}
+.dlg .ph{width:96px;height:96px;font-size:34px;margin-bottom:14px}
+.fld{display:block;margin-bottom:14px;font-weight:600}
+.fld input[type=text]{display:block;width:100%;margin-top:6px;height:48px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.fld input[type=file]{display:block;margin-top:6px;font-size:15px;max-width:100%}
+.dlg .btns{justify-content:space-between}
+button.del{border-color:var(--accent);color:var(--accent)}
+.btnlink{display:inline-flex;align-items:center;font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);color:var(--ink);text-decoration:none}
+.btnlink:hover{border-color:var(--accent);color:var(--accent)}
+.tf.mini{margin:0 0 6px}.tf.mini i{width:22px;height:22px;font-size:12px;border-radius:5px}
+.pill.rW{background:#1e8a4c}.pill.rD{background:#6b7480}.pill.rL{background:#c2372d}
+.legend i.bnd{width:18px;height:10px;border-radius:3px;background:var(--s3);opacity:.3}
+.legend i.dot{width:10px;height:10px;border-radius:50%;background:var(--s1)}
+.lix{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:4px 0 10px}
+.lix b{display:block;font:800 40px/1 "IBM Plex Sans Condensed",sans-serif}
+.lix svg{width:100%;height:64px;display:block}
+.ml a{color:var(--ink);font-weight:600}.ml a:hover{color:var(--accent)}
+.ml small{font-size:12px}
+.fresh td.up{color:var(--up)}
+.note a{color:var(--accent)}
+.hl{color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;color:var(--ink);margin:12px 0 4px;cursor:pointer}.chk input{width:20px;height:20px;margin-top:1px;accent-color:var(--accent);flex:none}
+:root{--k1:light-dark(#257de0,#338ced);--k2:light-dark(#f47230,#e76624);--k3:light-dark(#00b894,#00a888);--k4:light-dark(#f2a600,#d28e05);--k5:light-dark(#ee7fac,#e24d8b);--k6:light-dark(#008a17,#0aac23);--k7:light-dark(#6a4ce2,#9887ef);--k8:light-dark(#ec4647,#eb6263)}
+.ph{overflow:hidden}.ph img{position:absolute;inset:0;background:var(--card)}
+.cardrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.cardrow .cardsel{margin:0}
+.legend i.ring{width:10px;height:10px;border-radius:50%;border:2px solid;background:none}
+.legend .lgb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.legend .lgb i{width:18px;height:4px}.legend .lgb.off{opacity:.45;text-decoration:line-through}
+.tip img.tim{float:left;width:64px;height:86px;object-fit:contain;margin:0 10px 0 0;border-radius:6px;background:var(--bg)}
+.tip .tt{white-space:normal;max-width:220px;overflow:hidden}.tip small{opacity:.7}
+.pick{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;background:var(--bg);border:1px solid var(--accent);border-radius:14px;padding:12px;margin:10px 0 16px}
+.pick img{width:120px;height:160px;object-fit:contain;border-radius:8px;background:var(--card)}
+.pick b{font:700 24px "IBM Plex Sans Condensed",sans-serif}.pick .lc{font-weight:600;margin:4px 0 2px}
+.xbtn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lcard{display:flex;flex-direction:column;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;color:var(--ink);text-decoration:none}
+.lcard:hover{border-color:var(--accent)}
+.lcard img,.lcard .noimg{width:100%;aspect-ratio:3/4;object-fit:contain;border-radius:8px;background:var(--card);margin-bottom:6px}
+.lcard .noimg{display:grid;place-items:center;color:var(--muted);font-size:13px}
+.lcard b{font:700 20px "IBM Plex Sans Condensed",sans-serif}.lcard .lc{font-size:13px;font-weight:600;line-height:1.3}.lcard small{color:var(--muted);font-size:12px;line-height:1.3}
+.more{margin-top:12px;min-height:44px;width:100%;border-radius:12px}
+#xtr{margin:6px 0 18px}
+.xrow{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:start}
+.xh b{display:block;font:700 17px "IBM Plex Sans Condensed",sans-serif}.xh small{color:var(--muted)}
+.xpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.xc{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;color:var(--ink);text-decoration:none}
+a.xc:hover{border-color:var(--accent)}
+.xc img,.xc .noimg{width:54px;height:72px;object-fit:contain;border-radius:6px;background:var(--card)}
+.xc b{display:block;font:700 20px "IBM Plex Sans Condensed",sans-serif}.xc small{display:block;color:var(--muted);font-size:12px}.xc .lc{display:block;font-size:13px;font-weight:600;line-height:1.3}
+@media(max-width:600px){.xrow{grid-template-columns:1fr}}
+.starb{grid-column:1/-1;justify-self:start;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:600 15px "IBM Plex Sans",sans-serif;cursor:pointer}
+.starb.on{border-color:#d9a400;color:#d9a400}
+.star.on{color:#d9a400}
+.deal{display:inline-block;font:600 12px "IBM Plex Sans",sans-serif;background:var(--up);color:#fff;border-radius:6px;padding:2px 6px;vertical-align:middle}
+.pricey{display:inline-block;font:600 12px "IBM Plex Sans",sans-serif;background:var(--line);color:var(--ink);border-radius:6px;padding:2px 6px;vertical-align:middle}
+.newb{color:var(--accent)!important;font-weight:600}
+</style>
+</head>
+<body>
+<div class="appbar">
+  <button class="brand" data-nav="markets" aria-label="Markets home"><i>PVI</i><span>Player Value Index</span></button>
+  <nav class="tabs" aria-label="Sections"><button data-nav="markets">Markets</button><button data-nav="players">Players</button><button data-nav="news">News</button><button data-nav="data">Data</button></nav>
+  <span class="sync" id="sync">Loading…</span>
+</div>
+<div class="tape" id="tape" aria-label="Card price ticker"><span class="live">LIVE</span><div class="vp"><div class="track" id="track"></div></div></div>
+<nav class="tabbar" aria-label="Sections">
+  <button data-nav="markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Markets</button>
+  <button data-nav="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Players</button>
+  <button data-nav="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>News</button>
+  <button data-nav="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Data</button>
+</nav>
+
+<main class="band view" id="v-markets">
+  <div class="wrap"><section class="mkt" id="market"></section></div>
+</main>
+
+<div class="view" id="v-players" hidden>
+<header class="band" id="lhead">
+  <div class="wrap">
+    <h1>Players</h1>
+    <p class="sub">Every player in the index. Search by name, or filter by age, league, nationality, position and value.</p>
+    <div class="bar">
+      <label class="search"><span hidden>Search players</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" style="color:var(--ink)"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="q" type="search" placeholder="Search players, e.g. Yamal" autocomplete="off">
+      </label>
+      <select id="sort" aria-label="Sort players">
+        <option value="val">Highest value</option>
+        <option value="card">Highest card price</option>
+        <option value="mover">Biggest card rise (30D)</option>
+        <option value="young">Youngest</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+    <div class="filters">
+      <label>Position<select id="fpos"><option value="">Any</option><option>Goalkeeper</option><option>Defender</option><option>Midfielder</option><option>Winger</option><option>Forward</option></select></label>
+      <label>League<select id="flg"><option value="">Any</option></select></label>
+      <label>Nationality<select id="fnat"><option value="">Any</option></select></label>
+      <label>Age<span class="ages"><input id="amin" type="number" inputmode="numeric" min="15" max="45" placeholder="Min" aria-label="Minimum age"><span>to</span><input id="amax" type="number" inputmode="numeric" min="15" max="45" placeholder="Max" aria-label="Maximum age"></span></label>
+      <label>Status<select id="fst"><option value="">Any</option><option value="active">Playing</option><option value="ret">Legends</option><option value="watch">My watchlist</option></select></label>
+      <label>Value<select id="fval"><option value="">Any</option><option value="50">£50m+</option><option value="80">£80m+</option><option value="100">£100m+</option><option value="150">£150m+</option></select></label>
+    </div>
+    <div class="factions"><span class="active" id="active"></span><button id="reset" hidden>Clear filters</button></div>
+  </div>
+</header>
+<main class="band" id="lmain">
+  <div class="wrap">
+    <div class="meta" id="meta"><span><b id="count">0</b> <span id="countl">players</span></span><span id="total"></span></div>
+    <div id="grid" class="grid"></div>
+  </div>
+</main>
+</div>
+
+<main class="band view" id="v-news" hidden>
+  <div class="wrap">
+    <div class="pagehead"><div><h1>News</h1><p>Football and transfer headlines that mention your players, collected automatically every morning from BBC Sport, The Guardian and Sky Sports.</p></div>
+      <label class="cardsel" style="margin:0">Player <select id="nplayer"><option value="">All players</option></select></label></div>
+    <div class="pchips" id="ntags" style="margin-bottom:8px;flex-wrap:wrap"></div>
+    <ul class="wire" id="wire"></ul>
+  </div>
+</main>
+
+<main class="band view" id="v-data" hidden>
+  <div class="wrap">
+    <div class="pagehead"><div><h1>Data</h1><p>Everything on this site updates by itself every morning. This page shows when each source last updated, and lets you add players.</p></div></div>
+    <section class="imp"><h2>Daily update</h2><p class="hint" id="dsum" style="color:var(--muted);margin:0 0 10px"></p>
+      <div class="scroll"><table class="fresh" id="srcs"></table></div></section>
+    <div class="upgrid">
+      <section class="imp" id="addp">
+        <h2><span class="step">1</span>Add players from Transfermarkt</h2>
+        <ol>
+          <li>Open a Transfermarkt list in Safari, such as <a href="https://www.transfermarkt.co.uk/spieler-statistik/wertvollstespieler/marktwertetop" target="_blank" rel="noopener noreferrer">most valuable players</a>, or a club's squad page.</li>
+          <li>Select the table from the first player down to the last, tap <b>Copy</b>, and paste below.</li>
+          <li>Press <b>Add these players</b>. The box clears, so you can paste the next page and add that too. When you've added every page, press <b>Copy list</b>, then <b>Open players.json</b>. On GitHub, select all the text in the file, paste over it, and press <b>Commit changes</b>. The site picks the new players up within a few minutes.</li>
+        </ol>
+        <textarea id="tmpaste" placeholder="Paste copied Transfermarkt rows here. Simple lines work too: Lamine Yamal, Right Winger, 19, Spain, Barcelona, £180m"></textarea>
+        <div class="btns"><button class="pri" id="tmbuild">Add these players</button></div>
+        <div class="msg" id="tmmsg" role="status"></div>
+      </section>
+      <section class="imp" id="addl">
+        <h2><span class="step">2</span>Add a legend</h2>
+        <ol><li>Retired players have no match results, but their cards still trade. They're judged on card price against their own 90-day average, and together they make the Legends index.</li></ol>
+        <div class="addm">
+          <label style="grid-column:span 2">Name<input type="text" id="lgn" placeholder="e.g. Thierry Henry" autocomplete="off"></label>
+          <label>Country<input type="text" id="lgc" list="countries" placeholder="France" autocomplete="off"></label>
+          <label>Position<input type="text" id="lgp" placeholder="Forward" autocomplete="off"></label>
+          <label>Career years<input type="text" id="lgy" placeholder="1994–2012" autocomplete="off"></label>
+          <label style="grid-column:span 2">Famous clubs<input type="text" id="lgcl" placeholder="Arsenal, Barcelona" autocomplete="off"></label>
+        </div>
+        <datalist id="countries"></datalist>
+        <div class="btns"><button class="pri" id="lgadd">Add to player list</button></div>
+        <div class="msg" id="lgmsg" role="status"></div>
+      </section>
+    </div>
+    <section class="imp" id="outbox" hidden style="margin-top:16px">
+      <h2><span class="step">3</span>Your updated player list</h2>
+      <p class="hint" style="color:var(--muted);margin:0 0 10px" id="outsum"></p>
+      <textarea id="out" readonly style="min-height:220px;font:13px/1.45 ui-monospace,Menlo,monospace"></textarea>
+      <div class="btns"><button class="pri" id="copyout">Copy list</button><a id="ghedit" class="btnlink" target="_blank" rel="noopener noreferrer">Open players.json on GitHub</a><button id="undo">Start again</button></div>
+      <div class="msg" id="outmsg" role="status"></div>
+    </section>
+    <p class="note">Sources: match results, goals and assists from <a href="https://www.football-data.org" target="_blank" rel="noopener noreferrer">football-data.org</a> (12 major competitions, free plan). Card prices are current eBay UK <b>asking</b> prices, not sold prices; sold prices shown on graphs were logged by hand. Market values were copied from Transfermarkt. Player photos come from Wikipedia (Wikimedia Commons). Card pictures are eBay listing photos. Headlines link to their original publishers. A rough guide for fun, not financial advice.</p>
+  </div>
+</main>
+
+<section class="band prof" id="profile" hidden>
+  <div class="wrap">
+    <button class="back" id="back">← Players</button>
+    <div class="phead">
+      <div class="ph" id="pph"></div>
+      <div><h1 id="pname"></h1><div class="info" id="pinfo"></div></div>
+      <div class="pv" id="pval"></div>
+      <button class="starb" id="star" aria-pressed="false">☆ Add to watchlist</button>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="panel">
+      <div class="ghead"><h2>Graphs</h2>
+        <div class="seg" id="vmode" role="group" aria-label="Graph view"><button data-m="sep" class="on">Separate</button><button data-m="ovl">Overlay</button></div>
+      </div>
+      <p class="hint" id="chint">Zoom with the buttons, or drag the window in the strip at the bottom. Both graphs follow the same dates; the card graph starts on the first day prices were recorded. Tap any dot to see what it is.</p>
+      <div class="ranges" id="ranges">
+        <button data-r="5">Last 5</button><button data-r="10">Last 10</button><button data-r="20">Last 20</button><button data-r="7d">7 days</button><button data-r="30d">30 days</button><button data-r="90d">90 days</button><button data-r="season">This season</button><button data-r="1y">12 months</button><button data-r="all" class="on">All</button>
+      </div>
+      <div class="cardrow"><label class="cardsel">Cards <select id="pcard"><option value="">All cards</option></select></label>
+      <div class="seg" id="smode" role="group" aria-label="Set graph" hidden><button data-s="pct" class="on">% change</button><button data-s="bd">Breakdown</button></div></div>
+      <div id="sepv">
+        <div id="perfblk"><h3 class="gt">Performance</h3>
+        <div class="legend" id="legend"><span><i style="background:var(--s1)"></i>Match score (win 3, draw 1, +2 a goal, +1 an assist)</span><span><i style="background:var(--s2)"></i>Form (average of the last 5)</span><span class="vsum" id="vsum"></span></div>
+        <div class="fig big" id="fig"><svg id="svg" role="img" aria-label="Match score chart"></svg><div class="tip" id="tip"></div></div></div>
+        <h3 class="gt">Card prices</h3>
+        <div class="legend" id="legend2"><span class="vsum" id="ssum"></span></div>
+        <div class="fig mid" id="fig2"><svg id="svg2" role="img" aria-label="Card price chart"></svg><div class="tip" id="tip2"></div></div>
+        <div class="pick" id="pick" hidden></div>
+        <div id="xtr" hidden></div>
+        <div id="setsblk"><h3 class="gt">Card sets</h3><p class="hint" style="color:var(--muted);font-size:14px;margin:0 0 10px">How each set's prices have moved, as a % change. Numbered cards are only compared with the same numbering, so a /10 never gets measured against a /99. Tap a set to open its graph, then pick Breakdown to see each numbering as its own line.</p><div class="sets" id="sets"></div></div>
+      </div>
+      <div id="ovlv" hidden>
+        <div class="signal" id="signal"></div>
+        <div class="legend" id="legend3"><span><i style="background:var(--s2)"></i>Form</span><span><i class="dash" style="border-color:var(--s3)"></i>Card price</span><span class="vsum">0% = their average over the dates shown</span></div>
+        <div class="fig big" id="fig3"><svg id="svg3" role="img" aria-label="Form and card price compared"></svg><div class="tip" id="tip3"></div></div>
+      </div>
+      <div class="ovw" id="ovwrap"><svg id="ovw" aria-label="Drag to choose the period shown"></svg></div>
+    </div>
+    <div class="panel" id="careerp" hidden><h2>Career</h2><p class="hint">Legends have no new matches, so their page focuses on the card market. Their signal compares today's typical asking price with its own 90-day average.</p><div class="tiles" id="career"></div></div>
+    <div class="panel" id="pnewsp" hidden><h2>In the news</h2><ul class="wire" id="pnews"></ul></div>
+    <div class="panel" id="matchesp"><h2>Matches</h2><p class="hint" id="mhint"></p><div class="scroll"><table class="ml" id="mlist"></table></div></div>
+    <div class="panel"><div class="ghead"><h2>On eBay now</h2><label class="cardsel" style="margin:0">Sort <select id="lsort"><option value="high">Highest price</option><option value="low">Lowest price</option><option value="deal">Best deals</option><option value="new">Newest</option></select></label></div><p class="hint" id="lhint"></p><div class="lgrid" id="llist"></div><button class="more" id="lmore" hidden>Show more</button></div>
+  </div>
+</section>
+
+<script>
+const COUNTRIES="Afghanistan:AF|Albania:AL|Algeria:DZ|Andorra:AD|Angola:AO|Argentina:AR|Armenia:AM|Australia:AU|Austria:AT|Azerbaijan:AZ|Bahrain:BH|Bangladesh:BD|Belarus:BY|Belgium:BE|Benin:BJ|Bolivia:BO|Bosnia-Herzegovina:BA|Botswana:BW|Brazil:BR|Bulgaria:BG|Burkina Faso:BF|Burundi:BI|Cameroon:CM|Canada:CA|Cape Verde:CV|Central African Republic:CF|Chad:TD|Chile:CL|China:CN|Colombia:CO|Comoros:KM|Congo:CG|DR Congo:CD|Costa Rica:CR|Cote d'Ivoire:CI|Croatia:HR|Cuba:CU|Curacao:CW|Cyprus:CY|Czech Republic:CZ|Denmark:DK|Dominican Republic:DO|Ecuador:EC|Egypt:EG|El Salvador:SV|England:ENG|Equatorial Guinea:GQ|Eritrea:ER|Estonia:EE|Ethiopia:ET|Faroe Islands:FO|Finland:FI|France:FR|Gabon:GA|Gambia:GM|Georgia:GE|Germany:DE|Ghana:GH|Gibraltar:GI|Greece:GR|Grenada:GD|Guadeloupe:GP|Guatemala:GT|Guinea:GN|Guinea-Bissau:GW|Guyana:GY|Haiti:HT|Honduras:HN|Hong Kong:HK|Hungary:HU|Iceland:IS|India:IN|Indonesia:ID|Iran:IR|Iraq:IQ|Ireland:IE|Israel:IL|Italy:IT|Jamaica:JM|Japan:JP|Jordan:JO|Kazakhstan:KZ|Kenya:KE|Korea, South:KR|Kosovo:XK|Kuwait:KW|Kyrgyzstan:KG|Latvia:LV|Lebanon:LB|Liberia:LR|Libya:LY|Liechtenstein:LI|Lithuania:LT|Luxembourg:LU|Madagascar:MG|Malawi:MW|Malaysia:MY|Mali:ML|Malta:MT|Martinique:MQ|Mauritania:MR|Mauritius:MU|Mexico:MX|Moldova:MD|Monaco:MC|Mongolia:MN|Montenegro:ME|Morocco:MA|Mozambique:MZ|Namibia:NA|Netherlands:NL|New Zealand:NZ|Nicaragua:NI|Niger:NE|Nigeria:NG|North Macedonia:MK|Northern Ireland:NIR|Norway:NO|Oman:OM|Pakistan:PK|Palestine:PS|Panama:PA|Paraguay:PY|Peru:PE|Philippines:PH|Poland:PL|Portugal:PT|Qatar:QA|Romania:RO|Russia:RU|Rwanda:RW|San Marino:SM|Saudi Arabia:SA|Scotland:SCT|Senegal:SN|Serbia:RS|Sierra Leone:SL|Singapore:SG|Slovakia:SK|Slovenia:SI|Somalia:SO|South Africa:ZA|South Sudan:SS|Spain:ES|Sudan:SD|Suriname:SR|Sweden:SE|Switzerland:CH|Syria:SY|Tajikistan:TJ|Tanzania:TZ|Thailand:TH|Togo:TG|Trinidad and Tobago:TT|Tunisia:TN|Turkey:TR|Turkmenistan:TM|Uganda:UG|Ukraine:UA|United Arab Emirates:AE|United States:US|Uruguay:UY|Uzbekistan:UZ|Venezuela:VE|Vietnam:VN|Wales:WLS|Yemen:YE|Zambia:ZM|Zimbabwe:ZW".split('|').map(x=>x.split(':'));
+const SUB={ENG:'gbeng',SCT:'gbsct',WLS:'gbwls'};
+function flag(n){
+  const e=COUNTRIES.find(x=>x[0]===n); if(!e)return '';
+  const c=e[1];
+  if(SUB[c])return String.fromCodePoint(0x1F3F4,...[...SUB[c]].map(ch=>0xE0000+ch.charCodeAt(0)),0xE007F);
+  if(c==='NIR')return String.fromCodePoint(0x1F1EC,0x1F1E7);
+  return String.fromCodePoint(...[...c].map(ch=>0x1F1E6+ch.charCodeAt(0)-65));
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const keyOf=n=>norm(n).replace(/[^a-z0-9]+/g,' ').trim().replace(/ /g,'-');
+const TS=d=>new Date(d+'T12:00:00Z').getTime(),DAY=864e5;
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const median=a=>{const b=[...a].sort((x,y)=>x-y),n=b.length;return n?(n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2):null};
+const gbp=v=>v==null?'—':'£'+(v>=1000?(v/1000).toFixed(v>=10000?0:1).replace(/\.0$/,'')+'k':(Math.round(v*100)/100).toLocaleString('en-GB',{maximumFractionDigits:v<100?2:0}));
+const fmt=v=>v==null?'Not valued':v>=1000?'£'+(v/1000).toFixed(2).replace(/\.?0+$/,'')+'bn':v>=1?'£'+(Number.isInteger(v)?v:v.toFixed(1))+'m':'£'+Math.round(v*1000)+'k';
+const fmtDate=d=>{const x=new Date(d+'T12:00:00Z');return isNaN(x)?'':x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})};
+const pct=v=>v==null?'—':(v>0?'▲ ':v<0?'▼ ':'')+Math.abs(v).toFixed(1)+'%';
+const dir=v=>v==null||Math.abs(v)<.05?'flat':v>0?'up':'down';
+const initials=n=>n.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return h};
+const tick=p=>{const w=(p.name.split(/\s+/).pop()||p.name).normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase();return w.length<=6?w:w.slice(0,5)};
+const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:null;
+const phInner=p=>{const s=safeUrl(p.photo);return esc(initials(p.name))+(s?`<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'')};
+const posGroup=p=>{p=(p||'').toLowerCase();if(!p)return '';if(p.includes('goal'))return 'Goalkeeper';if(p.includes('back')||p.includes('defen')||p.includes('sweeper'))return 'Defender';if(p.includes('wing'))return 'Winger';if(p.includes('midfield'))return 'Midfielder';return 'Forward'};
+const NTAGS=['Transfer','Injury','Form','Contract','Market','Other'];
+
+let WATCH=new Set();try{WATCH=new Set(JSON.parse(localStorage.getItem('pvi-watch')||'[]'))}catch(e){}
+const saveWatch=()=>{try{localStorage.setItem('pvi-watch',JSON.stringify([...WATCH]))}catch(e){}};
+let RAW=[],DB={},SOLD={},P=[],BYKEY=new Map(),NEWS=[],TODAY=new Date().toISOString().slice(0,10),NOWT=Date.now();
+
+// ---------- load
+async function load(){
+  const bust='?v='+Math.floor(Date.now()/36e5);
+  const get=async(u,d)=>{try{const r=await fetch(u+bust,{cache:'no-cache'});if(!r.ok)return d;return await r.json()}catch(e){return d}};
+  const [pl,db,sold]=await Promise.all([get('players.json',null),get('data/site.json',{}),get('data/sold.json',{})]);
+  if(!pl){$('sync').textContent='Could not load players.json';$('sync').className='sync bad';return}
+  RAW=Array.isArray(pl)?pl:(pl.players||[]);DB=db||{};SOLD=sold||{};
+  if(DB.updated){TODAY=DB.updated;NOWT=TS(DB.updated)}
+  build();
+  const st=Object.values(DB.status||{}),bad=st.filter(s=>!s.ok).length;
+  $('sync').textContent=DB.updated?`Updated ${fmtDate(DB.updated)}`:'Waiting for the first daily update';
+  $('sync').className='sync '+(DB.updated?(bad?'busy':'ok'):'busy');
+  route();
+}
+function build(){
+  const teams=DB.teams||{},matches=Object.values(DB.matches||{}),comp=DB.compNames||{};
+  P=RAW.filter(r=>r&&r.name).map(r=>{
+    const key=keyOf(r.name),p={...r,key,legacy:!!r.legacy};
+    if(r.born&&!r.legacy){const b=new Date(r.born+'T12:00:00Z'),t=new Date(TODAY+'T12:00:00Z');if(!isNaN(b)){let a=t.getUTCFullYear()-b.getUTCFullYear();if(t.getUTCMonth()<b.getUTCMonth()||(t.getUTCMonth()===b.getUTCMonth()&&t.getUTCDate()<b.getUTCDate()))a--;p.age=a}}
+    const tid=(DB.teamOf||{})[key],perf=(DB.perf||{})[key]||{};
+    p.team=tid?teams[tid]:null;
+    p.m=tid?matches.filter(m=>m.h===tid||m.a===tid).filter(m=>m.hs!=null).sort((a,b)=>a.d.localeCompare(b.d)).map(m=>{
+      const home=m.h===tid,gf=home?m.hs:m.as,ga=home?m.as:m.hs,res=gf>ga?'W':gf<ga?'L':'D',e=perf[m.id]||{};
+      const opp=teams[home?m.a:m.h]||{};
+      return {id:m.id,d:m.d,o:opp.short||opp.name||'Opponent',ha:home?'H':'A',gf,ga,res,comp:comp[m.c]||m.c,g:e.g||0,a:e.a||0,app:e.app,approx:e.approx,pts:{W:3,D:1,L:0}[res]+2*(e.g||0)+(e.a||0)};
+    }):[];
+    const snaps=(DB.snaps||{})[key]||{};let sg=0,sa=0,sp=0,any=false;
+    for(const arr of Object.values(snaps)){const l=arr[arr.length-1];if(l){any=true;sg+=l.g||0;sa+=l.a||0;sp+=l.apps||0}}
+    p.season=any?{g:sg,a:sa,apps:sp}:null;
+    const ph=(DB.photos||{})[key];p.photo=r.photo||ph?.src||null;p.photoPage=ph?.page||null;
+    const e=(DB.ebay||{})[key]||{};p.hist=(e.hist||[]).filter(h=>h.med!=null);p.fams=e.fams||{};p.live=e.live||[];p.ebayAt=e.at;
+    p.sold=(SOLD[key]||[]).map(x=>Array.isArray(x)?{d:x[0],p:x[1],c:x[2],f:x[3]||'Other cards'}:x).sort((a,b)=>a.d.localeCompare(b.d));
+    return p;
+  });
+  BYKEY=new Map(P.map(p=>[p.key,p]));
+  NEWS=(DB.news||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
+  fillSelects();
+}
+
+// ---------- per-player card detail (listings with pictures, daily set × numbering averages)
+const CF=new Map();
+function loadCards(p){
+  if(!CF.has(p.key))CF.set(p.key,fetch(`data/cards/${encodeURIComponent(p.key)}.json?v=${encodeURIComponent(DB.updated||'')}`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>j||{items:{},days:{}}));
+  return CF.get(p.key);
+}
+const tierNum=k=>{const m=k.match(/^(?:1\/1|\/(\d+))/);return (k.startsWith('1/1')?1:m?+m[1]:1e6)-(k.includes('auto')?.5:0)};
+const tierName=k=>k==='Unnumbered'?'Not numbered':k==='Unnumbered auto'?'Auto, not numbered':k.replace(/^\//,'Numbered /').replace(' auto',' auto');
+// Like-for-like set index: each day's change is the median change of the numberings seen on both days.
+function setSeries(p,fam){
+  const days=p.cf?.days||{},ds=Object.keys(days).sort().filter(d=>days[d][fam]);
+  if(ds.length){let idx=100,prev=null;const out=[];
+    for(const d of ds){const day=days[d][fam],n=Object.values(day).reduce((s,x)=>s+x[1],0);let k=0;
+      if(prev){const rs=Object.keys(day).filter(t=>prev[t]).map(t=>day[t][0]/prev[t][0]);k=rs.length;if(rs.length)idx*=median(rs)}
+      prev={...(prev||{}),...day};out.push({t:TS(d),v:idx,n,d,k,tiers:Object.keys(day).length})}
+    return out}
+  const arr=p.fams[fam]||[];if(!arr.length)return [];const b=arr[0].med;
+  return arr.map(h=>({t:TS(h.d),v:100*h.med/b,n:h.n,d:h.d,k:0}));
+}
+const listingPts=(p,fam)=>Object.entries(p.cf?.items||{}).filter(([,it])=>!fam||it.f===fam).flatMap(([id,it])=>(it.h||[]).map(([d,v],k)=>({t:TS(d),v,d,it,id,k})));
+
+// ---------- price series helpers
+function stepAt(arr,t){let v=null;for(const p of arr){if(p.t<=t)v=p.v;else break}return v}
+const priceSeries=(p,fam)=>(fam?(p.fams[fam]||[]):p.hist).map(h=>({t:TS(h.d),v:h.med,lo:h.lo,hi:h.hi,n:h.n,d:h.d}));
+function nowPrice(p){const s=priceSeries(p);return s.length?s[s.length-1].v:null}
+function chgOf(s,days){
+  if(s.length<2)return null;const last=s[s.length-1],t0=last.t-days*DAY,then=stepAt(s,t0);
+  if(then!=null)return (last.v/then-1)*100;
+  const inW=s.filter(x=>x.t>=t0);if(inW.length<2)return null;return (last.v/inW[0].v-1)*100;
+}
+const formSeries=p=>{const ms=p.m,ps=ms.map(m=>m.pts);return ms.map((m,i)=>({t:TS(m.d),v:avg(ps.slice(Math.max(0,i-4),i+1)),m}))};
+function signalCore(fv,pv){
+  if(fv.length<3||pv.length<3)return null;
+  const third=a=>{const k=Math.max(1,Math.floor(a.length/3));return [avg(a.slice(0,k).map(p=>p.v)),avg(a.slice(-k).map(p=>p.v))]};
+  const [f0,f1]=third(fv),[p0,p1]=third(pv);
+  const fm=avg(fv.map(p=>p.v))||1,pmn=avg(pv.map(p=>p.v))||1,fc=(f1-f0)/fm*100,pc=(p1-p0)/pmn*100,gap=fc-pc;
+  return {fc,pc,gap,cls:gap>=5?'buy':gap<=-5?'sell':'hold'};
+}
+function legendSignal(p,days=90){
+  const s=priceSeries(p),t0=NOWT-days*DAY,win=s.filter(x=>x.t>=t0).map(x=>x.v);if(win.length<4)return null;
+  const now=s[s.length-1].v,base=median(win),dev=(now/base-1)*100;
+  return {p,pc:dev,gap:-dev,cls:dev<=-10?'buy':dev>=10?'sell':'hold',ret:true};
+}
+function playerSignal(p,days=90){
+  if(p.legacy)return legendSignal(p,days);
+  const t0=NOWT-days*DAY,fv=formSeries(p).filter(x=>x.t>=t0),pv=priceSeries(p).filter(x=>x.t>=t0);
+  const s=signalCore(fv,pv);return s?{...s,p}:null;
+}
+function legendsIndex(){
+  const L=P.filter(p=>p.legacy&&p.hist.length>=2);if(!L.length)return [];
+  const dates=[...new Set(L.flatMap(p=>p.hist.map(h=>h.d)))].sort();
+  return dates.map(d=>{const t=TS(d),vals=L.map(p=>{const s=priceSeries(p),b=s[0].v,v=stepAt(s,t);return v!=null&&b?v/b*100:null}).filter(v=>v!=null);return vals.length?{t,d,v:avg(vals),n:vals.length}:null}).filter(Boolean);
+}
+
+// ---------- players list
+const F=()=>({st:$('fst').value,q:norm($('q').value.trim()),pos:$('fpos').value,lg:$('flg').value,nat:$('fnat').value,amin:parseInt($('amin').value),amax:parseInt($('amax').value),val:parseFloat($('fval').value)});
+const anyF=f=>f.st||f.q||f.pos||f.lg||f.nat||!isNaN(f.amin)||!isNaN(f.amax)||!isNaN(f.val);
+function fillSelects(){
+  const keep=(id,opts)=>{const el=$(id),v=el.value;el.innerHTML='<option value="">Any</option>'+opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');el.value=opts.some(o=>o[0]===v)?v:''};
+  const lc=new Map();P.forEach(p=>{const l=p.league;if(l)lc.set(l,(lc.get(l)||0)+1)});keep('flg',[...lc.keys()].sort().map(l=>[l,`${l} (${lc.get(l)})`]));
+  const nc=new Map();P.forEach(p=>[p.nat,p.nat2].filter(Boolean).forEach(n=>nc.set(n,(nc.get(n)||0)+1)));keep('fnat',[...nc.keys()].sort().map(n=>[n,`${flag(n)} ${n} (${nc.get(n)})`]));
+  const np=$('nplayer'),nv=np.value;np.innerHTML='<option value="">All players</option>'+P.filter(p=>NEWS.some(n=>(n.players||[]).includes(p.key))).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.key)}">${esc(p.name)}</option>`).join('');np.value=[...np.options].some(o=>o.value===nv)?nv:'';
+  $('countries').innerHTML=COUNTRIES.map(c=>`<option value="${esc(c[0])}">`).join('');
+}
+function cardHTML(p){
+  const s=priceSeries(p),now=s.length?s[s.length-1].v:null,c=chgOf(s,30);
+  const nats=[p.nat,p.nat2].filter(Boolean);
+  const last=p.m.slice(-5);
+  return `<button class="card" data-go="${esc(p.key)}" aria-label="Open ${esc(p.name)}">
+    <div class="ph" style="background:hsl(${hue(p.name)} 55% 38%)">${phInner(p)}</div>
+    <div><p class="nm">${WATCH.has(p.key)?'<span class="star on" aria-label="On your watchlist">★</span> ':''}${esc(p.name)}${p.legacy?'<span class="retb">Legend</span>':''}</p><p class="pos">${esc(p.pos||'Position unknown')}</p>
+    <p class="nat">${nats.length?nats.map(n=>`<span class="flag" aria-hidden="true">${flag(n)}</span><span>${esc(n)}</span>`).join(''):'<span>Nationality not set</span>'}</p>
+    ${p.legacy?(p.years?`<p class="club">${esc(p.years)}${p.clubs?' · '+esc(p.clubs):''}</p>`:''):p.club?`<p class="club">${esc(p.club)}${p.league?' · '+esc(p.league):''}</p>`:''}
+    ${last.length?`<div class="tf mini" aria-label="Team form">${last.map(m=>`<i class="r${m.res}" title="${esc(fmtDate(m.d))} v ${esc(m.o)} ${m.gf}-${m.ga}">${m.res}</i>`).join('')}</div>`:''}
+    ${now!=null?`<p class="cprice">Cards ${esc(gbp(now))} <span class="${dir(c)}">${esc(pct(c))}</span> <span class="flat">30D</span></p>`:''}
+    <div class="row"><span class="age">${p.age!=null?'Age '+esc(p.age):p.legacy?'Retired':'Age —'}</span>${p.value!=null?`<span class="val">${esc(fmt(p.value))}</span>`:''}</div></div>
+  </button>`;
+}
+function renderList(){
+  const f=F();
+  let list=P.filter(p=>{
+    if(f.st==='watch'&&!WATCH.has(p.key))return false;if(f.st==='ret'&&!p.legacy)return false;if(f.st==='active'&&p.legacy)return false;
+    if(f.q&&!norm(p.name).includes(f.q)&&!norm(p.club).includes(f.q))return false;
+    if(f.pos&&posGroup(p.pos)!==f.pos)return false;if(f.lg&&p.league!==f.lg)return false;
+    if(f.nat&&p.nat!==f.nat&&p.nat2!==f.nat)return false;
+    if(!isNaN(f.amin)&&!(p.age>=f.amin))return false;if(!isNaN(f.amax)&&!(p.age<=f.amax))return false;
+    if(!isNaN(f.val)&&!(p.value>=f.val))return false;return true});
+  const s=$('sort').value;
+  const by={val:(a,b)=>(b.value??-1)-(a.value??-1),card:(a,b)=>(nowPrice(b)??-1)-(nowPrice(a)??-1),mover:(a,b)=>(chgOf(priceSeries(b),30)??-999)-(chgOf(priceSeries(a),30)??-999),young:(a,b)=>(a.age??99)-(b.age??99),name:(a,b)=>a.name.localeCompare(b.name)}[s];
+  list.sort((a,b)=>by(a,b)||a.name.localeCompare(b.name));
+  $('count').textContent=list.length;$('countl').textContent=list.length===1?'player':'players';
+  const tv=list.reduce((a,p)=>a+(p.value||0),0);$('total').textContent=tv?'Combined value '+fmt(tv):'';
+  $('grid').innerHTML=list.length?list.map(cardHTML).join(''):`<div class="empty"><h2>No players match</h2><p>Try fewer filters.</p></div>`;
+  const parts=[];if(f.q)parts.push(`“${$('q').value.trim()}”`);['fpos','flg','fnat','fst','fval'].forEach(id=>{const el=$(id);if(el.value)parts.push(el.options[el.selectedIndex].text.replace(/\s\(\d+\)$/,''))});
+  if(!isNaN(f.amin)||!isNaN(f.amax))parts.push(`age ${isNaN(f.amin)?'':f.amin}–${isNaN(f.amax)?'':f.amax}`);
+  $('active').textContent=parts.length?'Showing: '+parts.join(' · '):'';$('reset').hidden=!anyF(f);
+}
+['q','sort','fpos','flg','fnat','amin','amax','fst','fval'].forEach(id=>$(id).addEventListener('input',renderList));
+$('reset').addEventListener('click',()=>{['q','fpos','flg','fnat','amin','amax','fst','fval'].forEach(id=>$(id).value='');renderList()});
+
+// ---------- tape + markets
+let tapeKey='',mPeriod=30;
+const PERIODS=[[7,'7D'],[30,'30D'],[90,'90D'],[365,'1Y']];
+function renderTape(){
+  const items=P.map(p=>{const s=priceSeries(p);if(s.length)return {p,lab:gbp(s[s.length-1].v),c:chgOf(s,30),k:s.length};return p.value!=null?{p,lab:fmt(p.value),c:null,k:0,tm:1}:null}).filter(Boolean)
+    .sort((a,b)=>(b.k?1:0)-(a.k?1:0)||((b.p.value||0)-(a.p.value||0))).slice(0,30);
+  const html=items.length?items.map(x=>`<button class="tk" data-go="${esc(x.p.key)}"><b>${esc(tick(x.p))}</b><span>${esc(x.lab)}</span>${x.tm?'<span class="flat">value</span>':`<span class="${dir(x.c)}">${esc(pct(x.c))}</span>`}</button>`).join(''):'<span class="tk flat">Card prices appear here after the first daily update</span>';
+  if(html===tapeKey)return;tapeKey=html;$('track').innerHTML=html+html;$('track').style.setProperty('--dur',Math.max(20,items.length*5)+'s');
+}
+function newsItem(n){
+  const u=safeUrl(n.u),tag=NTAGS.includes(n.tag)?n.tag:'Other',ps=(n.players||[]).map(k=>BYKEY.get(k)).filter(Boolean);
+  return `<li><span class="wt"><span class="ntag ${tag}">${esc(tag)}</span><span>${esc(n.src||'')}</span><span>· ${esc(fmtDate(n.d))}</span></span>
+    ${u?`<a class="hl" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n.t)}</a>`:`<span class="hl">${esc(n.t)}</span>`}
+    ${n.s?`<p class="sm">${esc(n.s)}</p>`:''}
+    ${ps.length?`<span class="ptags">${ps.map(p=>`<button class="ptag" data-go="${esc(p.key)}">${esc(p.name)}</button>`).join('')}</span>`:''}</li>`;
+}
+function sparkSVG(pts,color='var(--s3)'){
+  if(pts.length<2)return '<small style="height:64px;display:grid;place-items:center;color:var(--muted)">Needs 2+ days of prices for a trend</small>';
+  const W=300,H=64,t0=pts[0].t,t1=pts[pts.length-1].t||t0+1,vs=pts.map(q=>q.v),lo=Math.min(...vs),hi=Math.max(...vs);
+  const x=t=>4+(t1>t0?(t-t0)/(t1-t0):.5)*(W-8),y=v=>H-6-(hi>lo?(v-lo)/(hi-lo):.5)*(H-12);
+  const d=pts.map((q,k)=>`${k?'L':'M'}${x(q.t).toFixed(1)},${y(q.v).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W-4},${H} L4,${H}Z" fill="${color}" opacity=".12"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function dealsBoard(){
+  const D=(DB.deals&&DB.deals.d===DB.updated?DB.deals.list:[]).filter(d=>BYKEY.has(d.k));
+  return `<div class="board"><h3>Possible deals<small>${D.length?`${D.length} today`:''}</small></h3><p class="hint">Listings 25% or more below that day's average for the same player, set and numbering. Always check the photo: it may be a different parallel or in worse condition.</p>
+    ${D.length?`<div class="lgrid">${D.slice(0,12).map(d=>`<a class="lcard" ${safeUrl(d.u)?`href="${esc(d.u)}" target="_blank" rel="noopener noreferrer"`:''}>${safeUrl(d.i)?`<img src="${esc(d.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg">No picture</span>'}<b>${esc(gbp(d.p))} <span class="deal">${d.off}% below avg</span></b><span class="lc">${esc(d.name)}</span><small>${esc(d.c)}</small><small>Average ${esc(gbp(d.med))} from ${d.cnt} listings</small></a>`).join('')}</div>`:'<div class="none">No deals found today. They are checked every morning.</div>'}</div>`;
+}
+function renderMarket(){
+  const priced=P.filter(p=>p.hist.length);
+  const moves=priced.map(p=>({p,c:chgOf(priceSeries(p),mPeriod)})).filter(x=>x.c!=null);
+  const ups=moves.filter(x=>x.c>0).sort((a,b)=>b.c-a.c),downs=moves.filter(x=>x.c<0).sort((a,b)=>a.c-b.c);
+  const maxAbs=Math.max(1,...moves.map(x=>Math.abs(x.c)));
+  const sigs=P.map(p=>playerSignal(p)).filter(Boolean);
+  const buys=sigs.filter(s=>s.cls==='buy').sort((a,b)=>b.gap-a.gap),sells=sigs.filter(s=>s.cls==='sell').sort((a,b)=>a.gap-b.gap);
+  const avgMove=moves.length?avg(moves.map(x=>x.c)):null,listings=priced.reduce((a,p)=>a+(p.hist[p.hist.length-1].n||0),0);
+  const per=PERIODS.find(x=>x[0]===mPeriod)[1],perW=per.replace('7D','a week').replace('30D','30 days').replace('90D','90 days').replace('1Y','a year');
+  const row=(p,right,cls,bar,sub)=>`<button class="mrow" data-go="${esc(p.key)}"><span class="mn"><b>${esc(tick(p))}</b>${esc(p.name)}</span><span class="mp">${esc(gbp(nowPrice(p)))}</span><span class="mc">${esc(sub||(p.legacy?'Legend':p.club||''))}</span><span class="mx ${cls}">${esc(right)}</span>${bar!=null?`<span class="mbar"><i style="width:${bar}%;background:var(--${cls==='up'?'up':'down'})"></i></span>`:''}</button>`;
+  const board=(title,sub,hint,rows,emptyMsg)=>`<div class="board"><h3>${title}<small>${sub}</small></h3><p class="hint">${hint}</p>${rows||`<div class="none">${emptyMsg}</div>`}</div>`;
+  // headlines generated from the data
+  const hl=[];
+  ups.slice(0,3).forEach(x=>hl.push({d:x.p.hist.at(-1).d,t:'up',tag:'Riser',h:`${x.p.name} cards up ${x.c.toFixed(1)}% in ${perW}, typical asking price now ${gbp(nowPrice(x.p))}`,p:x.p}));
+  downs.slice(0,3).forEach(x=>hl.push({d:x.p.hist.at(-1).d,t:'down',tag:'Faller',h:`${x.p.name} cards down ${Math.abs(x.c).toFixed(1)}% in ${perW}, typical asking price now ${gbp(nowPrice(x.p))}`,p:x.p}));
+  buys.filter(s=>!s.ret).slice(0,2).forEach(s=>hl.push({d:TODAY,t:'up',tag:'Buy signal',h:`${s.p.name}'s form is ${s.fc>=0?'up':'down'} ${Math.abs(s.fc).toFixed(0)}% while card prices moved ${s.pc>=0?'+':'−'}${Math.abs(s.pc).toFixed(1)}%: cards could be undervalued`,p:s.p}));
+  sells.filter(s=>!s.ret).slice(0,2).forEach(s=>hl.push({d:TODAY,t:'down',tag:'Sell signal',h:`${s.p.name}'s card prices are up ${s.pc.toFixed(1)}% but form moved ${s.fc>=0?'+':'−'}${Math.abs(s.fc).toFixed(0)}%: prices may be running ahead`,p:s.p}));
+  P.forEach(p=>{const m=p.m.at(-1);if(m&&(m.g+m.a)>=2&&TS(m.d)>=NOWT-10*DAY)hl.push({d:m.d,t:'info',tag:'Big game',h:`${p.name}: ${[m.g&&`${m.g} goal${m.g>1?'s':''}`,m.a&&`${m.a} assist${m.a>1?'s':''}`].filter(Boolean).join(' and ')} in ${m.res==='W'?'a win':m.res==='D'?'a draw':'a defeat'} against ${m.o}`,p})});
+  hl.sort((a,b)=>b.d.localeCompare(a.d));
+  const LI=legendsIndex(),lc=chgOf(LI,mPeriod),lnow=LI.at(-1);
+  const leagues=[...new Set(P.map(p=>p.league).filter(Boolean))];
+  const chips=[['all','All players'],...(P.some(p=>p.legacy)?[['ret','Legends']]:[]),['u21','Under 21'],['wing','Wingers'],['fwd','Forwards'],['v100','£100m+'],...leagues.slice(0,4).map(l=>['lg:'+l,l])];
+  $('market').innerHTML=`
+    <div class="mhead"><div><h2>Markets</h2><p>${DB.updated?`Updated automatically ${esc(fmtDate(DB.updated))}. `:'Waiting for the first daily update. '}Card prices are typical eBay UK asking prices.</p></div>
+      <div class="pchips" role="group" aria-label="Period">${PERIODS.map(([d,l])=>`<button data-per="${d}" class="${d===mPeriod?'on':''}">${l}</button>`).join('')}</div></div>
+    <div class="stats">
+      <div class="stat"><span>Players priced</span><b>${priced.length}</b><i>${listings.toLocaleString('en-GB')} eBay listings today</i></div>
+      <div class="stat"><span>Rising · falling (${per})</span><b><span class="up">${ups.length}</span> · <span class="down">${downs.length}</span></b><i>${moves.length-ups.length-downs.length} unchanged</i></div>
+      <div class="stat"><span>Average move (${per})</span><b class="${dir(avgMove)}">${esc(pct(avgMove))}</b><i>typical asking price</i></div>
+      <div class="stat"><span>Signals</span><b><span class="up">${buys.length}</span> · <span class="down">${sells.length}</span></b><i>buy · sell, last 90 days</i></div>
+    </div>
+    ${WATCH.size?`<div class="board"><h3>Your watchlist<small>${WATCH.size} player${WATCH.size===1?'':'s'}</small></h3><p class="hint">Saved on this device. Star a player on their page to add them.</p>${P.filter(p=>WATCH.has(p.key)).map(p=>{const c=chgOf(priceSeries(p),mPeriod);return row(p,c!=null?pct(c):'—',c<0?'down':'up',null)}).join('')}</div>`:''}
+    ${dealsBoard()}
+    <div class="boards">
+      ${board('Top risers',per,'Biggest rise in typical eBay asking price.',ups.slice(0,6).map(x=>row(x.p,pct(x.c),'up',Math.abs(x.c)/maxAbs*100)).join(''),'No rising cards in this period yet. Price history builds up day by day.')}
+      ${board('Top fallers',per,'Biggest fall in typical eBay asking price.',downs.slice(0,6).map(x=>row(x.p,pct(x.c),'down',Math.abs(x.c)/maxAbs*100)).join(''),'No falling cards in this period yet.')}
+      ${board('Possibly undervalued','90D','Form rising faster than card prices, or a legend\'s cards below their 90-day average.',buys.slice(0,6).map(s=>row(s.p,s.ret?`${pct(s.pc)} vs 90D avg`:`form ${pct(s.fc)}`,'up',null)).join(''),'No buy signals yet. Signals need 3+ matches and 3+ days of prices in the last 90 days.')}
+      ${board('Possibly overpriced','90D','Card prices rising faster than form, or a legend\'s cards above their 90-day average.',sells.slice(0,6).map(s=>row(s.p,s.ret?`${pct(s.pc)} vs 90D avg`:`cards ${pct(s.pc)}`,'down',null)).join(''),'No sell signals right now.')}
+    </div>
+    ${P.some(p=>p.legacy)?`<div class="board"><h3>Legends index<small>${lnow?`${lnow.n} legend${lnow.n===1?'':'s'}`:''}</small></h3><p class="hint">Average card price of your retired players, with 100 = their price on the first day we tracked them.</p>
+      ${lnow?`<div class="lix"><div><b>${lnow.v.toFixed(1)}</b><span class="${dir(lc)}">${esc(pct(lc))} ${per}</span></div>${sparkSVG(LI,'var(--s1)')}</div>`:'<div class="none">The index starts once legends have two days of prices.</div>'}
+      ${P.filter(p=>p.legacy).map(p=>{const s=priceSeries(p),c=chgOf(s,mPeriod);return s.length?row(p,pct(c),c<0?'down':'up',null,'Legend'):''}).join('')}</div>`:''}
+    <div class="board"><h3>Latest football news<small>${NEWS.length?'about your players':''}</small></h3>
+      ${NEWS.length?`<ul class="wire">${NEWS.slice(0,5).map(newsItem).join('')}</ul><p style="margin:8px 0 6px"><button class="ptag" data-nav="news">All news →</button></p>`:'<div class="none">Headlines appear here after the first daily update.</div>'}</div>
+    <div class="board"><h3>Signals from the data<small>prices and results</small></h3>
+      ${hl.length?`<ul class="news">${hl.slice(0,8).map(n=>`<li data-go="${esc(n.p.key)}"><span class="tag ${n.t}">${esc(n.tag)}</span><span class="hl">${esc(n.h)}</span><span class="when">${esc(fmtDate(n.d))}</span></li>`).join('')}</ul>`:'<div class="none">Headlines appear as prices and results build up.</div>'}</div>
+    <div class="home"><h2>Find a player</h2><p>${P.length} players in the index. Jump straight to a group:</p>
+      <div class="chips">${chips.map(c=>`<button data-chip="${esc(c[0])}">${esc(c[1])}</button>`).join('')}</div></div>`;
+}
+document.addEventListener('click',e=>{
+  const per=e.target.closest('[data-per]');if(per){mPeriod=+per.dataset.per;renderMarket();return}
+  const ch=e.target.closest('[data-chip]');if(ch){chipGo(ch.dataset.chip);return}
+  const g=e.target.closest('[data-go]');if(g){location.hash='#/p/'+g.dataset.go;return}
+  const nv=e.target.closest('[data-nav]');if(nv){location.hash='#/'+nv.dataset.nav}
+});
+function chipGo(c){
+  ['q','fpos','flg','fnat','amin','amax','fst','fval'].forEach(id=>$(id).value='');
+  if(c==='ret')$('fst').value='ret';else if(c==='u21')$('amax').value=21;else if(c==='wing')$('fpos').value='Winger';else if(c==='fwd')$('fpos').value='Forward';else if(c==='v100')$('fval').value='100';else if(c.startsWith('lg:'))$('flg').value=c.slice(3);
+  location.hash='#/players';
+}
+
+// ---------- news page
+let nTag='';
+function renderNews(){
+  const k=$('nplayer').value;
+  const list=NEWS.filter(n=>(!k||(n.players||[]).includes(k))&&(!nTag||n.tag===nTag));
+  $('ntags').innerHTML=['',...NTAGS].map(t=>`<button data-ntag="${t}" class="${t===nTag?'on':''}">${t||'All'}</button>`).join('');
+  $('wire').innerHTML=list.length?list.map(newsItem).join(''):'<li class="none">No headlines yet. They are collected every morning.</li>';
+}
+$('nplayer').addEventListener('change',renderNews);
+$('ntags').addEventListener('click',e=>{const b=e.target.closest('[data-ntag]');if(b){nTag=b.dataset.ntag;renderNews()}});
+
+// ---------- data page
+function renderData(){
+  const S=DB.status||{},rows=[['football','Results, goals and assists','football-data.org'],['ebay','Card asking prices','eBay UK'],['news','Headlines','BBC Sport, The Guardian, Sky Sports'],['photos','Player photos','Wikipedia'],['discord','Daily Discord post','Discord webhook (optional)']];
+  $('dsum').textContent=DB.updated?`Last run ${fmtDate(DB.updated)}. The update runs every morning at about 6:30am UK time, and again a few minutes after the player list changes.`:'The first daily update has not run yet. Once the keys are added on GitHub, it runs every morning.';
+  $('srcs').innerHTML=`<tr><th>What</th><th>Source</th><th>Status</th><th>Last run</th></tr>`+rows.map(([k,w,src])=>{const s=S[k];return `<tr><td class="nm">${w}</td><td>${src}</td><td class="${s?(s.ok?'up':'old'):'old'}" style="white-space:normal">${s?esc(s.msg):'Not run yet'}</td><td>${s?esc(fmtDate(s.at)):'—'}</td></tr>`}).join('');
+  const repo=location.hostname.endsWith('github.io')?`https://github.com/${location.hostname.split('.')[0]}/${location.pathname.split('/').filter(Boolean)[0]||''}/edit/main/players.json`:'https://github.com';
+  $('ghedit').href=repo;
+}
+let DRAFT=null;const DRAFT_LEG=new Set();
+const draftList=()=>DRAFT||(DRAFT=RAW.map(r=>({...r})));
+function showOut(msg){
+  const list=draftList();$('outbox').hidden=false;
+  $('out').value=JSON.stringify({players:list},null,1).replace(/\n  +/g,' ').replace(/\{\n /g,'{').replace(/\n \}/g,'}');
+  $('outsum').textContent=`${list.length} players (${list.filter(p=>p.legacy).length} legends). ${msg}`;
+}
+function mergeIn(found){
+  const list=draftList();let added=0,updated=0;
+  for(const p of found){
+    const i=list.findIndex(x=>keyOf(x.name)===keyOf(p.name));
+    const clean=Object.fromEntries(Object.entries(p).filter(([k,v])=>v!==''&&v!=null));
+    if(i>=0){Object.assign(list[i],clean);if(clean.value!=null)list[i].valueDate=TODAY_LOCAL();updated++}else{if(clean.value!=null)clean.valueDate=TODAY_LOCAL();list.push(clean);added++}
+  }
+  return {added,updated};
+}
+const TODAY_LOCAL=()=>new Date().toISOString().slice(0,10);
+$('tmbuild').addEventListener('click',()=>{
+  const found=parse($('tmpaste').value);
+  if(!found.length){$('tmmsg').textContent='No players found in that paste. Copy whole table rows, including the market value column.';return}
+  const r=mergeIn(found);$('tmpaste').value='';$('tmmsg').textContent=`Found ${found.length}: ${r.added} new, ${r.updated} updated. The box is clear for your next paste.`;showOut(`Last paste: ${r.added} added, ${r.updated} updated.`);$('tmpaste').focus({preventScroll:true});
+});
+$('lgadd').addEventListener('click',()=>{
+  const name=$('lgn').value.trim();if(!name){$('lgmsg').textContent='Type a name first.';return}
+  DRAFT_LEG.add(keyOf(name));
+  const r=mergeIn([{name,legacy:true,nat:country($('lgc').value)||$('lgc').value.trim(),pos:$('lgp').value.trim(),years:$('lgy').value.trim(),clubs:$('lgcl').value.trim()}]);
+  $('lgmsg').textContent=r.added?`${name} added.`:`${name} updated.`;['lgn','lgc','lgp','lgy','lgcl'].forEach(id=>$(id).value='');showOut(`${name} ${r.added?'added':'updated'} as a legend.`);
+});
+$('copyout').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('out').value);$('outmsg').textContent='Copied. Now open players.json on GitHub, select all, paste, and commit.'}catch(e){$('out').select();$('outmsg').textContent='Select all the text above and copy it.'}});
+$('undo').addEventListener('click',()=>{DRAFT=null;DRAFT_LEG.clear();$('outbox').hidden=true;$('tmmsg').textContent='';$('lgmsg').textContent=''});
+
+// ---------- routing
+const VIEWS=['markets','players','news','data'];let curView='markets',prof=null;
+function route(){
+  const h=location.hash.replace(/^#\/?/,''),[a,b]=h.split('/');
+  if(a==='p'&&BYKEY.has(decodeURIComponent(b||''))){prof=BYKEY.get(decodeURIComponent(b));VIEWS.forEach(v=>$('v-'+v).hidden=true);$('profile').hidden=false;mark('players');renderProfile();scrollTo(0,0);return}
+  prof=null;curView=VIEWS.includes(a)?a:'markets';$('profile').hidden=true;VIEWS.forEach(v=>$('v-'+v).hidden=v!==curView);mark(curView);render();scrollTo(0,0);
+}
+function mark(v){document.querySelectorAll('.tabs [data-nav],.tabbar [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===v))}
+function render(){renderTape();if(curView==='markets')renderMarket();else if(curView==='players')renderList();else if(curView==='news')renderNews();else renderData()}
+addEventListener('hashchange',route);
+$('star').addEventListener('click',()=>{if(!prof)return;WATCH.has(prof.key)?WATCH.delete(prof.key):WATCH.add(prof.key);saveWatch();renderProfile()});
+$('back').addEventListener('click',()=>history.length>1?history.back():location.hash='#/players');
+
+// ---------- profile
+function renderProfile(){
+  const p=prof;renderTape();
+  $('pph').style.background=`hsl(${hue(p.name)} 55% 38%)`;$('pph').innerHTML=phInner(p);
+  $('pname').innerHTML=esc(p.name)+(p.legacy?'<span class="retb">Legend</span>':'');
+  const w=WATCH.has(p.key);$('star').className='starb'+(w?' on':'');$('star').textContent=w?'★ On your watchlist':'☆ Add to watchlist';$('star').setAttribute('aria-pressed',w);
+  const nats=[p.nat,p.nat2].filter(Boolean);
+  $('pinfo').innerHTML=[p.pos&&`<span>${esc(p.pos)}</span>`,nats.length&&`<span>${nats.map(n=>`<span class="flag">${flag(n)}</span> ${esc(n)}`).join(' · ')}</span>`,p.legacy?(p.years&&`<span>${esc(p.years)}</span>`):p.club&&`<span>${esc(p.club)}${p.league?' · '+esc(p.league):''}</span>`,p.age!=null&&`<span>Age ${esc(p.age)}</span>`].filter(Boolean).join('');
+  const s=priceSeries(p),now=s.at(-1)?.v;
+  $('pval').innerHTML=p.value!=null?`${esc(fmt(p.value))}<small>market value${p.valueDate?' · '+esc(fmtDate(p.valueDate)):''}</small>`:now!=null?`${esc(gbp(now))}<small>typical card asking price</small>`:'';
+  const last5=p.m.slice(-5),f5=avg(last5.map(m=>m.pts)),c30=chgOf(s,30),sig=playerSignal(p);
+  const T=[];
+  if(!p.legacy){
+    T.push(`<div class="tile"><span>Team form</span>${last5.length?`<div class="tf">${last5.map(m=>`<i class="r${m.res}" title="${esc(m.o)} ${m.gf}-${m.ga}">${m.res}</i>`).join('')}</div><i>last ${last5.length} matches</i>`:`<b>—</b><i>${p.team?'no results yet':'club not covered'}</i>`}</div>`);
+    T.push(`<div class="tile"><span>Form score</span><b>${f5!=null?f5.toFixed(1):'—'}</b><i>average match score, last 5</i></div>`);
+    T.push(`<div class="tile"><span>Season goals · assists</span><b>${p.season?`${p.season.g} · ${p.season.a}`:'—'}</b><i>${p.season?`${p.season.apps||'?'} apps, covered comps`:'no goals recorded yet'}</i></div>`);
+  }
+  T.push(`<div class="tile"><span>Cards (typical ask)</span><b>${now!=null?esc(gbp(now)):'—'}</b><i class="${dir(c30)}">${c30!=null?esc(pct(c30))+' 30D':'building history'}</i></div>`);
+  const sup=p.hist.map(h=>({t:TS(h.d),v:h.n})),sc=chgOf(sup,7),nnew=p.cf?Object.values(p.cf.items||{}).filter(it=>it.a===p.cf.at&&it.a!==Object.keys(p.cf.days||{}).sort()[0]).length:null;
+  T.push(`<div class="tile"><span>On eBay today</span><b>${s.length?s.at(-1).n:0}</b><i>${nnew?`${nnew} new today · `:''}${sc!=null?`supply ${esc(pct(sc))} 7D`:'listings matched'}</i></div>`);
+  if(sig)T.push(`<div class="tile"><span>Signal (90D)</span><b class="${sig.cls==='buy'?'up':sig.cls==='sell'?'down':'flat'}" style="font-size:24px">${sig.cls==='buy'?'Possible buy':sig.cls==='sell'?'Possible sell':'Hold'}</b><i>${sig.ret?`${pct(sig.pc)} vs 90-day average`:`form ${pct(sig.fc)} · cards ${pct(sig.pc)}`}</i></div>`);
+  $('tiles').innerHTML=T.join('');
+  $('careerp').hidden=!p.legacy;
+  if(p.legacy)$('career').innerHTML=[['Career',p.years],['Clubs',p.clubs],['Position',p.pos]].filter(x=>x[1]).map(([k,v])=>`<div class="tile"><span>${k}</span><b style="font-size:20px">${esc(v)}</b></div>`).join('');
+  $('matchesp').hidden=p.legacy;
+  if(!p.legacy){
+    $('mhint').textContent=p.team?`${p.team.name}'s results in the competitions covered by the free data plan. Goals and assists come from the competition scorer tables, checked every morning; a ~ means the goal fell between two matches and is shown on the later one.`:`${p.club||'This club'} isn't in the 12 competitions on the free data plan, so there are no match results. Card prices and news still update.`;
+    $('mlist').innerHTML=p.m.length?`<tr><th>Date</th><th>Opponent</th><th class="hm">Comp</th><th class="n">Score</th><th class="n">G</th><th class="n">A</th><th class="n">Pts</th></tr>`+[...p.m].reverse().slice(0,40).map(m=>`<tr><td>${esc(fmtDate(m.d))}</td><td>${esc(m.o)} <span class="flat">(${m.ha})</span></td><td class="hm">${esc(m.comp)}</td><td class="n"><span class="pill r${m.res}">${m.gf}–${m.ga}</span></td><td class="n">${m.g||''}${m.approx&&m.g?'~':''}</td><td class="n">${m.a||''}</td><td class="n"><b>${m.pts}</b></td></tr>`).join(''):'';
+  }
+  const nn=NEWS.filter(n=>(n.players||[]).includes(p.key)).slice(0,8);$('pnewsp').hidden=!nn.length;$('pnews').innerHTML=nn.map(newsItem).join('');
+  if(p.cf===undefined){p.cf=null;loadCards(p).then(cf=>{p.cf=cf;if(prof===p){renderListings();drawChart()}})}
+  renderListings();
+  drawChart();
+}
+
+let lmore=24;
+function renderListings(){
+  const p=prof,cf=p.cf,fam=famSel();
+  const day=cf?.days?.[cf?.at]||{};
+  let L=cf?Object.entries(cf.items||{}).filter(([,it])=>it.b===cf.at).map(([id,it])=>{const g=day[it.f]?.[it.n],off=g&&g[1]>=3?Math.round((1-it.h.at(-1)[1]/g[0])*100):null;return {id,...it,p:it.h.at(-1)[1],med:g?.[0],off}}):(p.live||[]).map(x=>({...x}));
+  const all=L.length;if(fam)L=L.filter(x=>x.f===fam);
+  const ls=$('lsort').value;L.sort(ls==='low'?(a,b)=>a.p-b.p:ls==='deal'?(a,b)=>(b.off??-999)-(a.off??-999):ls==='new'?(a,b)=>(b.a||'').localeCompare(a.a||'')||b.p-a.p:(a,b)=>b.p-a.p);
+  $('lhint').innerHTML=cf===null?'Loading listings…':all?`${L.length} matching listing${L.length===1?'':'s'}${fam?` in ${esc(fam)}`:''} at the last update (${esc(fmtDate(cf?.at||p.ebayAt))}). A green tag means 25% or more below the average for the same set and numbering that day: check it really is the same card. Asking prices, not sales. Lots, packs and memorabilia are filtered out.${fam?' Pick "All cards" above to see every set.':''}`:'No listings yet. They are fetched every morning.';
+  $('llist').innerHTML=L.slice(0,lmore).map(x=>`<a class="lcard" ${safeUrl(x.u)?`href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"`:''}>${safeUrl(x.i)?`<img src="${esc(x.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg">No picture</span>'}<b>${esc(gbp(x.p))}${x.off>=25?` <span class="deal">${x.off}% below avg</span>`:x.off!=null&&x.off<=-50?` <span class="pricey">${-x.off}% above avg</span>`:''}</b>${cf&&x.a===cf.at&&Object.keys(cf.days||{}).length>1?'<small class="newb">New today</small>':''}<span class="lc">${esc(x.c)}</span><small>${esc(x.f)}${x.n?' · '+esc(tierName(x.n)):''}</small></a>`).join('');
+  $('lmore').hidden=L.length<=lmore;$('lmore').textContent=`Show more (${L.length-lmore} left)`;
+}
+$('lmore').addEventListener('click',()=>{lmore+=48;renderListings()});
+$('lsort').addEventListener('change',()=>{lmore=24;renderListings()});
+
+// ---------- charts
+const ovw=$('ovw');
+let view=null,rangeSel='all',viewFor=null,vmode='sep',smode='pct',pick=null;const hidT=new Set();
+try{vmode=localStorage.getItem('pvi-vmode')||'sep'}catch(e){}
+function ticks(t0,t1,maxN){
+  const span=(t1-t0)/DAY,out=[];
+  if(span<=75){const st=Math.max(1,Math.ceil(span/maxN));const d=new Date(t0);d.setUTCHours(12,0,0,0);d.setUTCDate(d.getUTCDate()+1);
+    while(d.getTime()<=t1){out.push([d.getTime(),d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})]);d.setUTCDate(d.getUTCDate()+st)}}
+  else if(span<=1000){const ms=Math.max(1,Math.ceil(span/30.4/maxN));const s0=new Date(t0);let d=new Date(Date.UTC(s0.getUTCFullYear(),s0.getUTCMonth()+1,1,12));
+    while(d.getTime()<=t1){out.push([d.getTime(),d.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+(d.getUTCMonth()<ms||!out.length?" '"+String(d.getUTCFullYear()).slice(2):'')]);d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+ms,1,12))}}
+  else{const ys=Math.max(1,Math.ceil(span/365/maxN));let y=new Date(t0).getUTCFullYear()+1;for(;;){const t=Date.UTC(y,0,1,12);if(t>t1)break;out.push([t,String(y)]);y+=ys}}
+  return out;
+}
+function nice(lo,hi,n){if(hi<=lo)hi=lo+1;const raw=(hi-lo)/n,mag=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw);const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(+v.toFixed(6));return {lo:a,hi:b,t}}
+const famSel=()=>$('pcard').value;
+function series(){
+  const fam=famSel();
+  return {fam,ms:prof.m,form:formSeries(prof),price:fam?setSeries(prof,fam):priceSeries(prof),items:listingPts(prof,fam),sold:prof.sold.filter(x=>!fam||x.f===fam).map(x=>({t:TS(x.d),v:x.p,x}))};
+}
+function allBounds(S){const ts=[...S.ms.map(m=>TS(m.d)),...S.price.map(x=>x.t),...S.sold.map(x=>x.t),...S.items.map(x=>x.t)];return ts.length?[Math.min(...ts),Math.max(...ts)]:null}
+function setRange(k){
+  const S=series(),bd=allBounds(S);if(!bd)return;const [A,B]=bd;rangeSel=k;
+  const ev=S.ms.length?S.ms.map(m=>TS(m.d)):S.price.map(x=>x.t);
+  if(k==='all')view=[A,B];else if(/^\d+d$/.test(k))view=[Math.max(A,B-(parseInt(k)-.5)*DAY),B];else if(k==='1y')view=[Math.max(A,B-365*DAY),B];
+  else if(k==='season'){const l=new Date(B),y=l.getUTCMonth()>=6?l.getUTCFullYear():l.getUTCFullYear()-1;view=[Math.max(A,Date.UTC(y,6,1)),B]}
+  else{const n=+k,j=ev.length-n;view=[j<=0?A:(ev[j-1]+ev[j])/2,B]}
+  drawChart();
+}
+$('ranges').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)setRange(b.dataset.r)});
+$('vmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;vmode=b.dataset.m;try{localStorage.setItem('pvi-vmode',vmode)}catch(x){}drawChart()});
+$('pcard').addEventListener('change',()=>{lmore=24;pick=null;drawChart();renderListings()});
+$('smode').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;smode=b.dataset.s;pick=null;drawChart()});
+$('legend2').addEventListener('click',e=>{const b=e.target.closest('[data-tier]');if(!b)return;const k=b.dataset.tier;hidT.has(k)?hidT.delete(k):hidT.add(k);drawChart()});
+function empty(fig,svg,msg){
+  let n=fig.querySelector('.nochart');
+  if(msg){svg.innerHTML='';svg.style.display='none';fig.classList.add('flat');if(!n){fig.insertAdjacentHTML('beforeend','<div class="nochart"></div>');n=fig.querySelector('.nochart')}n.textContent=msg;return true}
+  n?.remove();svg.style.display='';fig.classList.remove('flat');return false;
+}
+function plot(svg,tip,o){
+  const [t0,t1]=o.view||view,W=svg.clientWidth,H=svg.clientHeight,sm=W<520;if(W<80||H<60)return;
+  const L=o.L||34,R=12,T=14,Bm=28,iw=W-L-R,ih=H-T-Bm;
+  const pad=Math.max(1.5*DAY,(t1-t0)*.03),d0=t0-pad,d1=t1+pad;
+  const x=t=>L+(t-d0)/(d1-d0)*iw,lg=v=>Math.log10(Math.max(v,1e-6)),y=o.log?v=>T+ih-(lg(v)-lg(o.lo))/(lg(o.hi)-lg(o.lo))*ih:v=>T+ih-(v-o.lo)/(o.hi-o.lo)*ih;
+  const cid='c'+svg.id;
+  let g=`<defs><clipPath id="${cid}"><rect x="${L}" y="0" width="${iw}" height="${H}"/></clipPath></defs>`;
+  o.ticks.forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${o.ref===v?'var(--muted)':'var(--grid)'}" ${o.ref===v?'stroke-dasharray="4 4"':''}/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${esc(o.fmt(v))}</text>`);
+  ticks(d0,d1,sm?4:8).forEach(([t,l])=>{const px=x(t);if(px>L+14&&px<W-R-14)g+=`<line x1="${px}" x2="${px}" y1="${T+ih}" y2="${T+ih+4}" stroke="var(--muted)"/><text x="${px}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)">${esc(l)}</text>`});
+  g+=`<g clip-path="url(#${cid})">`;
+  for(const ly of o.layers){
+    const Pt=ly.pts;let a=Pt.findIndex(p=>p.t>=t0),b=Pt.length-1;while(b>=0&&Pt[b].t>t1)b--;if(a<0)a=Pt.length;const vis=Pt.slice(a,b+1);
+    const seg=Pt.slice(Math.max(0,a-1),Math.min(Pt.length,b+2));
+    if(ly.kind==='line'){if(seg.length>1)g+=`<path d="${seg.map((p,k)=>`${k?'L':'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join('')}" fill="none" stroke="${ly.color}" stroke-width="${ly.w||2}" ${ly.dash?`stroke-dasharray="${ly.dash}"`:''} stroke-linejoin="round" opacity="${ly.op??1}"/>`;else if(seg.length===1)g+=`<circle cx="${x(seg[0].t)}" cy="${y(seg[0].v)}" r="4" fill="${ly.color}"/>`}
+    else if(ly.kind==='band'){const bs=seg.filter(p=>p.lo!=null&&p.hi!=null);if(bs.length>1)g+=`<path d="${bs.map((p,k)=>`${k?'L':'M'}${x(p.t).toFixed(1)},${y(p.hi).toFixed(1)}`).join('')}${[...bs].reverse().map(p=>`L${x(p.t).toFixed(1)},${y(p.lo).toFixed(1)}`).join('')}Z" fill="${ly.color}" opacity=".14"/>`}
+    else if(ly.hollow){vis.forEach(p=>g+=`<circle cx="${x(p.t)}" cy="${y(p.v)}" r="${ly.r||3.5}" fill="var(--card)" stroke="${ly.color}" stroke-width="1.5" opacity="${ly.op??.8}"/>`)}
+    else{const rad=vis.length>150?2.5:vis.length>60?3.5:sm?4:5;vis.forEach(p=>g+=`<circle cx="${x(p.t)}" cy="${y(p.v)}" r="${ly.r||rad}" fill="${ly.color}" stroke="var(--card)" stroke-width="${vis.length>60?1:2}"/>`)}
+  }
+  g+=`</g><line class="xh" y1="${T}" y2="${T+ih}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/><circle class="hd" r="8" fill="none" stroke="var(--ink)" stroke-width="2" visibility="hidden"/>`;
+  svg.innerHTML=g;
+  const hv=o.hover.filter(h=>h.t>=t0&&h.t<=t1);
+  const near=e=>{const b=svg.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;let best=null,bd=1e9;
+    for(const h of hv){const dx=x(h.t)-px,dy=h.v!=null?y(h.v)-py:0,d=dx*dx+dy*dy-(h.pick?150:0);if(d<bd){bd=d;best=h}}return best};
+  const show=best=>{
+    if(!best)return;const cx=x(best.t),xh=svg.querySelector('.xh'),hd=svg.querySelector('.hd');
+    xh.setAttribute('x1',cx);xh.setAttribute('x2',cx);xh.setAttribute('visibility','visible');
+    if(best.v!=null){hd.setAttribute('cx',cx);hd.setAttribute('cy',y(best.v));hd.setAttribute('visibility','visible')}else hd.setAttribute('visibility','hidden');
+    tip.innerHTML=best.html;tip.style.display='block';const tw=tip.offsetWidth;let lx=cx+14;if(lx+tw>W)lx=cx-tw-14;
+    tip.style.left=Math.max(0,lx)+'px';tip.style.top=Math.max(0,Math.min((best.v!=null?y(best.v):T+20)-64,H-tip.offsetHeight))+'px';
+  };
+  svg.onpointermove=e=>{if(hv.length)show(near(e))};
+  svg.onpointerdown=e=>{if(!hv.length)return;const b=near(e);show(b);if(b?.pick&&o.onpick)o.onpick(b.pick)};
+  svg.onpointerleave=e=>{if(e.pointerType==='touch')return;tip.style.display='none';svg.querySelector('.xh')?.setAttribute('visibility','hidden');svg.querySelector('.hd')?.setAttribute('visibility','hidden')};
+}
+function renderSets(){
+  const fams=Object.entries(prof.fams).filter(([,a])=>a.length).sort((a,b)=>b[1].at(-1).n-a[1].at(-1).n);
+  $('setsblk').hidden=fams.length<1;const cf=famSel();
+  $('sets').innerHTML=fams.map(([f,arr])=>{const pts=setSeries(prof,f),c=chgOf(pts,30),l=arr.at(-1),day=prof.cf?.days?.[l.d]?.[f],nt=day?Object.keys(day).length:0;
+    return `<button class="setc ${cf===f?'on':''}" data-set="${esc(f)}"><b>${esc(f)}</b><span class="sn"><strong class="${dir(c)}">${c!=null?esc(pct(c)):'—'}</strong><span class="flat">${c!=null?'30D':'new'}</span></span>${sparkSVG(pts)}<small>${l.n} listing${l.n===1?'':'s'} today${nt?` · ${nt} numbering${nt===1?'':'s'}`:''} · ${pts.length} day${pts.length===1?'':'s'} tracked</small></button>`}).join('');
+}
+$('sets').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;$('pcard').value=$('pcard').value===b.dataset.set?'':b.dataset.set;pick=null;lmore=24;drawChart();renderListings();$('fig2').scrollIntoView({behavior:'smooth',block:'center'})});
+function fillCards(){
+  const el=$('pcard'),v=el.value,fams=Object.entries(prof.fams).filter(([,a])=>a.length).map(([f,a])=>[f,a.at(-1).n]).sort((a,b)=>b[1]-a[1]);
+  el.innerHTML=`<option value="">All cards</option>`+fams.map(([f,n])=>`<option value="${esc(f)}">${esc(f)} (${n} today)</option>`).join('');
+  el.value=fams.some(x=>x[0]===v)?v:'';el.parentElement.hidden=fams.length<2;
+}
+function drawChart(){
+  if(!prof||$('profile').hidden)return;
+  if(viewFor!==prof){viewFor=prof;view=null;rangeSel='all';$('pcard').value='';pick=null;hidT.clear();smode='pct';lmore=24}
+  fillCards();
+  const S=series(),bd=allBounds(S),leg=prof.legacy;
+  const vm=leg?'sep':vmode;$('vmode').hidden=leg;$('perfblk').hidden=leg;
+  [...$('vmode').children].forEach(b=>b.classList.toggle('on',b.dataset.m===vm));
+  $('sepv').hidden=vm!=='sep';$('ovlv').hidden=vm!=='ovl';
+  const any=!!bd&&(S.ms.length+S.price.length+S.sold.length)>=2;
+  $('ranges').hidden=!any;$('ovwrap').hidden=!any;$('chint').hidden=!any;
+  if(bd){const [A,B]=bd;if(!view)view=[A,B];view=[Math.max(A,view[0]),Math.min(B,view[1])];if(view[1]-view[0]<DAY)view=[view[1]-DAY,view[1]]}
+  [...$('ranges').children].forEach(b=>{b.classList.toggle('on',b.dataset.r===rangeSel);if(/^\d+$/.test(b.dataset.r))b.hidden=S.ms.length<2;if(/^\d+d$/.test(b.dataset.r))b.hidden=!bd||bd[1]-bd[0]<(parseInt(b.dataset.r)*.5)*DAY});
+  const [t0,t1]=view||[0,0],inV=t=>t>=t0&&t<=t1;
+  if(vm==='sep'){
+    renderSets();
+    if(!leg){
+      $('legend').hidden=S.ms.length<2;
+      if(!empty($('fig'),$('svg'),S.ms.length<2?(prof.team?'Results appear here as matches are played.':`${prof.club||'This club'} isn't covered by the free football data, so there's no performance graph.`):null)){
+        const vis=S.ms.filter(m=>inV(TS(m.d))),hi=Math.max(6,...S.ms.map(m=>m.pts));
+        plot($('svg'),$('tip'),{lo:0,hi,ticks:Array.from({length:hi+1},(_,i)=>i).filter(v=>hi<=10||v%2===0),fmt:v=>v,layers:[
+          {kind:'line',pts:S.ms.map(m=>({t:TS(m.d),v:m.pts})),color:'var(--s1)',w:S.ms.length>60?1.25:2,op:.45},
+          {kind:'line',pts:S.form,color:'var(--s2)',w:2.5},
+          {kind:'dots',pts:S.ms.map(m=>({t:TS(m.d),v:m.pts})),color:'var(--s1)'}],
+          hover:S.form.map(f=>({t:f.t,v:f.m.pts,html:`${esc(fmtDate(f.m.d))} v ${esc(f.m.o)} (${f.m.ha}) · ${esc(f.m.comp)}<br><b>${f.m.res==='W'?'Won':f.m.res==='D'?'Drew':'Lost'} ${f.m.gf}–${f.m.ga}</b> · score ${f.m.pts}<br>${f.m.g||0} G · ${f.m.a||0} A${f.m.app===false?' · not in squad':''} · form ${f.v.toFixed(1)}`}))});
+        $('vsum').textContent=vis.length?`${vis.length} of ${S.ms.length} matches · average ${avg(vis.map(m=>m.pts)).toFixed(1)}`:'No matches in this period';
+      }
+    }
+    $('smode').hidden=!S.fam;[...$('smode').children].forEach(b=>b.classList.toggle('on',b.dataset.s===smode));
+    if(!S.fam)drawPrices(S,inV);else if(smode==='bd')drawBreakdown(S,inV);else drawSetPct(S,inV);
+    renderPick();renderExtremes(inV);
+  } else drawOverlay(S,inV);
+  if(any)drawOverview(S,...bd);
+}
+const listHov=(q,extra='')=>({t:q.t,v:q.v,pick:q,html:`${safeUrl(q.it.i)?`<img class="tim" src="${esc(q.it.i)}" alt="" referrerpolicy="no-referrer">`:''}<div class="tt">${esc(fmtDate(q.d))} · ${q.k?'price changed to':'listed at'}<br><b>${esc(gbp(q.v))}</b>${extra}<br>${esc(q.it.c)}<br><small>Tap the dot for the listing</small></div>`});
+function logTicks(src){const mn=Math.min(...src),mx=Math.max(...src),lo=10**Math.floor(Math.log10(mn)),hi=10**Math.ceil(Math.log10(mx)),t=[];for(let e=lo;e<=hi;e*=10)[1,2,5].forEach(k=>{const v=e*k;if(v>=lo&&v<=hi&&v>=mn/2.5&&v<=mx*2.5)t.push(v)});return {lo:Math.max(lo,Math.min(...t,mn)*.8),hi:Math.min(hi,Math.max(...t,mx)*1.2),t}}
+function moneyScale(src){const mn=Math.min(...src),mx=Math.max(...src),useLog=mx/mn>8;return {useLog,nz:useLog?logTicks(src):nice(Math.max(0,mn*.9),mx*1.05,4)}}
+// The card graphs start on the first day card data exists, so a short price history isn't squashed into the corner.
+function cardView(ts){if(!view||!ts.length)return view;const a=Math.min(...ts);return a>view[0]&&a<view[1]-DAY?[a,view[1]]:view}
+function drawPrices(S,inV){
+  const np=S.price.length+S.sold.length+S.items.length;
+  $('legend2').hidden=np<1;
+  $('legend2').innerHTML=`<span><i style="background:var(--s3)"></i>Typical eBay asking price</span><span><i class="bnd"></i>Middle 80% of asking prices</span>${S.items.length?'<span><i class="ring" style="border-color:var(--s3)"></i>Single listing (tap for picture)</span>':''}${S.sold.length?'<span><i class="dot"></i>Sold (logged by hand)</span>':''}<span class="vsum" id="ssum"></span>`;
+  if(empty($('fig2'),$('svg2'),np<1?'Card prices appear here after the first daily update.':null))return;
+  const vp=[...S.price.filter(p=>inV(p.t)).flatMap(p=>[p.v,p.lo??p.v,p.hi??p.v]),...S.sold.filter(p=>inV(p.t)).map(p=>p.v),...S.items.filter(p=>inV(p.t)).map(p=>p.v)];
+  const src=(vp.length?vp:[...S.price.map(p=>p.v),...S.sold.map(p=>p.v),...S.items.map(p=>p.v)]).filter(v=>v>0),{useLog,nz}=moneyScale(src);
+  const hov=[...S.price.map(q=>({t:q.t,v:q.v,html:`${esc(fmtDate(q.d))}<br><b>Typical asking ${esc(gbp(q.v))}</b><br>${q.n} listing${q.n===1?'':'s'}${q.lo!=null?` · ${esc(gbp(q.lo))}–${esc(gbp(q.hi))}`:''}`})),...S.sold.map(q=>({t:q.t,v:q.v,html:`${esc(fmtDate(q.x.d))}<br><b>Sold ${esc(gbp(q.v))}</b><br>${esc(q.x.c)}`})),...S.items.map(q=>listHov(q))].sort((a,b)=>a.t-b.t);
+  plot($('svg2'),$('tip2'),{L:52,view:cardView([...S.price,...S.items].map(p=>p.t).concat(S.sold.length?[Math.min(...S.sold.map(p=>p.t))]:[])),log:useLog,lo:nz.lo,hi:nz.hi,ticks:nz.t,fmt:gbp,onpick:q=>{pick=q;renderPick()},layers:[
+    {kind:'band',pts:S.price,color:'var(--s3)'},
+    {kind:'dots',hollow:true,pts:S.items,color:'var(--s3)',r:S.items.length>300?2.5:3.5,op:.6},
+    {kind:'line',pts:S.price,color:'var(--s3)',w:2.5},
+    {kind:'dots',pts:S.sold,color:'var(--s1)',r:4}],hover:hov});
+  const lp=S.price.at(-1);$('ssum').textContent=(lp?`Typical asking now ${gbp(lp.v)}`:`${S.sold.length} hand-logged sales`)+(useLog?' · log scale':'');
+}
+function drawSetPct(S,inV){
+  const pts=S.price;$('legend2').hidden=pts.length<1;
+  $('legend2').innerHTML=`<span><i style="background:var(--s3)"></i>${esc(S.fam)}: price change</span><span class="vsum" id="ssum"></span>`;
+  if(empty($('fig2'),$('svg2'),pts.length<2?`The % change for ${S.fam} appears after two daily updates. Tap Breakdown to see today's prices by numbering.`:null))return;
+  const vis=pts.filter(p=>inV(p.t)),base=(vis[0]||pts.at(-1)).v,bd=fmtDate((vis[0]||pts.at(-1)).d);
+  const P2=pts.map(p=>({...p,v:(p.v/base-1)*100})),vv=P2.filter(p=>inV(p.t)).map(p=>p.v),m=Math.max(5,...vv.map(Math.abs));
+  const nz=nice(Math.min(0,...vv)-m*.1,Math.max(0,...vv)+m*.1,4);
+  const pc=v=>(v>0?'+':v<0?'−':'')+Math.abs(+v.toFixed(Math.abs(v)<10?1:0))+'%';
+  plot($('svg2'),$('tip2'),{L:58,view:cardView(pts.map(p=>p.t)),lo:nz.lo,hi:nz.hi,ticks:nz.t,ref:0,fmt:pc,layers:[{kind:'line',pts:P2,color:'var(--s3)',w:2.5},{kind:'dots',pts:P2,color:'var(--s3)',r:4}],
+    hover:P2.map(q=>({t:q.t,v:q.v,html:`${esc(fmtDate(q.d))}<br><b>${pc(q.v)}</b> since ${esc(bd)}<br>${q.n} listing${q.n===1?'':'s'}${q.k?` · compared like-for-like across ${q.k} numbering${q.k===1?'':'s'}`:''}`}))});
+  $('ssum').textContent=`0% = ${bd}, the first day shown`;
+}
+function drawBreakdown(S,inV){
+  const days=prof.cf?.days||{},ds=Object.keys(days).sort().filter(d=>days[d][S.fam]),cnt=new Map();
+  ds.forEach(d=>{if(!inV(TS(d)))return;for(const [k,[,n]] of Object.entries(days[d][S.fam]))cnt.set(k,(cnt.get(k)||0)+n)});
+  if(!cnt.size)ds.forEach(d=>{for(const [k,[,n]] of Object.entries(days[d][S.fam]))cnt.set(k,(cnt.get(k)||0)+n)});
+  const top=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).map(e=>e[0]).sort((a,b)=>tierNum(b)-tierNum(a)),extra=cnt.size-top.length;
+  const col=new Map(top.map((k,i)=>[k,`var(--k${i+1})`])),shown=top.filter(k=>!hidT.has(k));
+  $('legend2').hidden=false;
+  $('legend2').innerHTML=top.map(k=>`<button class="lgb ${hidT.has(k)?'off':''}" data-tier="${esc(k)}" aria-pressed="${!hidT.has(k)}"><i style="background:${col.get(k)}"></i>${esc(tierName(k))}</button>`).join('')+(top.length?`<span><i class="ring" style="border-color:var(--muted)"></i>Single listing</span>`:'')+`<span class="vsum" id="ssum"></span>`;
+  if(empty($('fig2'),$('svg2'),!top.length?`No ${S.fam} listings have been recorded yet. The breakdown starts with the next daily update.`:null))return;
+  const lines=shown.map(k=>({k,pts:ds.filter(d=>days[d][S.fam][k]).map(d=>({t:TS(d),v:days[d][S.fam][k][0],n:days[d][S.fam][k][1],d}))}));
+  const items=S.items.filter(q=>shown.includes(q.it.n));
+  const src=[...lines.flatMap(l=>l.pts.filter(p=>inV(p.t)).map(p=>p.v)),...items.filter(p=>inV(p.t)).map(p=>p.v)].filter(v=>v>0);
+  if(empty($('fig2'),$('svg2'),!src.length?'Every numbering is switched off. Tap one in the key to show it.':null))return;
+  const {useLog,nz}=moneyScale(src);
+  const layers=[];
+  lines.forEach(l=>layers.push({kind:'dots',hollow:true,pts:items.filter(q=>q.it.n===l.k),color:col.get(l.k),r:3,op:.55}));
+  lines.forEach(l=>layers.push({kind:'line',pts:l.pts,color:col.get(l.k),w:2.5},{kind:'dots',pts:l.pts,color:col.get(l.k),r:4.5}));
+  const hov=[...lines.flatMap(l=>l.pts.map(q=>({t:q.t,v:q.v,html:`${esc(fmtDate(q.d))} · ${esc(tierName(l.k))}<br><b>Average ${esc(gbp(q.v))}</b><br>from ${q.n} listing${q.n===1?'':'s'} that day`}))),...items.map(q=>listHov(q,` · ${esc(tierName(q.it.n))}`))].sort((a,b)=>a.t-b.t);
+  plot($('svg2'),$('tip2'),{L:52,view:cardView(ds.map(TS)),log:useLog,lo:nz.lo,hi:nz.hi,ticks:nz.t,fmt:gbp,layers,hover:hov,onpick:q=>{pick=q;renderPick()}});
+  $('ssum').textContent=`Average = middle asking price that day${useLog?' · log scale':''}${extra>0?` · ${extra} rarer numbering${extra===1?'':'s'} not shown`:''}`;
+}
+// Cheapest and dearest listing of each type, among listings seen in the dates shown.
+function renderExtremes(inV){
+  const el=$('xtr'),cf=prof.cf,fam=famSel();
+  if(!cf||!Object.keys(cf.items||{}).length){el.hidden=true;return}
+  const byNum=!!fam,groups=new Map();
+  for(const [id,it] of Object.entries(cf.items)){
+    if(fam&&it.f!==fam)continue;
+    const pts=it.h.filter(([d],k)=>inV(TS(d))||(k===it.h.length-1||TS(it.h[k+1][0])>view[0])&&TS(d)<=view[1]&&TS(it.b)>=view[0]);
+    if(!pts.length)continue;
+    const lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1])),k=byNum?it.n:it.f;
+    const g=groups.get(k)||{n:0,lo:null,hi:null};g.n++;
+    if(!g.lo||lo<g.lo.v)g.lo={v:lo,it,id};if(!g.hi||hi>g.hi.v)g.hi={v:hi,it,id};groups.set(k,g);
+  }
+  if(!groups.size){el.hidden=false;el.innerHTML=`<h3 class="gt">Cheapest and most expensive</h3><p class="hint">No listings in the dates shown.</p>`;return}
+  const rows=[...groups.entries()].sort((a,b)=>byNum?tierNum(b[0])-tierNum(a[0]):b[1].n-a[1].n);
+  const cell=(x,lab)=>{const u=safeUrl(x.it.u),live=x.it.b===cf.at;return `<${u?`a href="${esc(u)}" target="_blank" rel="noopener noreferrer"`:'div'} class="xc">${safeUrl(x.it.i)?`<img src="${esc(x.it.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg"></span>'}<span><small>${lab}</small><b>${esc(gbp(x.v))}</b><span class="lc">${esc(x.it.c)}</span><small>${live?'still listed':'ended · last seen '+esc(fmtDate(x.it.b))}</small></span></${u?'a':'div'}>`};
+  el.hidden=false;
+  el.innerHTML=`<h3 class="gt">Cheapest and most expensive${fam?` · ${esc(fam)}`:''}</h3><p class="hint" style="color:var(--muted);font-size:14px;margin:0 0 10px">${fam?'For each numbering':'For each set'}, among listings seen in the dates shown. Tap a card to open it on eBay.</p>`+
+    rows.map(([k,g])=>`<div class="xrow"><div class="xh"><b>${esc(byNum?tierName(k):k)}</b><small>${g.n} listing${g.n===1?'':'s'}</small></div><div class="xpair">${cell(g.lo,'Cheapest')}${g.hi.id!==g.lo.id?cell(g.hi,'Most expensive'):''}</div></div>`).join('');
+}
+function renderPick(){
+  const el=$('pick');if(!pick||!prof){el.hidden=true;return}
+  const it=pick.it,u=safeUrl(it.u),live=prof.cf&&it.b===prof.cf.at;
+  el.hidden=false;
+  el.innerHTML=`${safeUrl(it.i)?`<img src="${esc(it.i)}" alt="Listing picture" referrerpolicy="no-referrer">`:''}<div><b>${esc(gbp(it.h.at(-1)[1]))}</b> <span class="flat">${live?'still listed':'no longer listed, last seen '+esc(fmtDate(it.b))}</span><p class="lc">${esc(it.c)}</p><p class="flat" style="font-size:13px;margin:0 0 6px">${esc(it.t)}</p><p style="font-size:14px;margin:0 0 8px">${esc(it.f)}${it.n?' · '+esc(tierName(it.n)):''} · first seen ${esc(fmtDate(it.a))}${it.h.length>1?' · price history '+(it.h.length>6?'… ':'')+it.h.slice(-6).map(([d,v])=>`${esc(gbp(v))} (${esc(fmtDate(d).replace(/ \d{4}$/,''))})`).join(' → '):''}</p>${u?`<a class="btnlink" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open on eBay</a>`:''} <button class="xbtn" id="pickx" aria-label="Close">Close</button></div>`;
+  $('pickx').onclick=()=>{pick=null;renderPick()};
+}
+function drawOverlay(S,inV){
+  const fv=S.form.filter(p=>inV(p.t)),pv=S.price.filter(p=>inV(p.t)),sig=$('signal'),ok=S.form.length>=2&&S.price.length>=2;
+  $('legend3').hidden=!ok;
+  if(empty($('fig3'),$('svg3'),ok?null:'The overlay needs at least two matches and two days of card prices.')){sig.hidden=true;return}
+  sig.hidden=false;
+  const fm=avg((fv.length?fv:S.form).map(p=>p.v))||1,pm=avg((pv.length?pv:S.price).map(p=>p.v));
+  const fi=S.form.map(p=>({t:p.t,v:(p.v/fm-1)*100})),pi=S.price.map(p=>({t:p.t,v:(p.v/pm-1)*100}));
+  const vis=[...fi.filter(p=>inV(p.t)),...pi.filter(p=>inV(p.t))].map(p=>Math.abs(p.v));
+  const m=Math.max(10,...vis),st=m>120?50:m>60?20:m>30?10:5,lim=Math.ceil(m/st)*st,tk=[];for(let v=-lim;v<=lim;v+=st)tk.push(v);
+  const pc=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v))+'%';
+  const evs=[...new Set([...fi,...pi].map(p=>p.t))].sort((a,b)=>a-b);
+  plot($('svg3'),$('tip3'),{L:58,lo:-lim,hi:lim,ticks:tk,ref:0,fmt:pc,layers:[{kind:'line',pts:fi,color:'var(--s2)',w:2.5},{kind:'line',pts:pi,color:'var(--s3)',w:2.5,dash:'7 5'}],
+    hover:evs.map(t=>{const f=stepAt(S.form,t),q=stepAt(S.price,t);return {t,v:null,html:`${esc(fmtDate(new Date(t).toISOString().slice(0,10)))}<br>Form <b>${f!=null?f.toFixed(1):'—'}</b> (${f!=null?pc((f/fm-1)*100):'—'})<br>Cards <b>${q!=null?esc(gbp(q)):'—'}</b> (${q!=null?pc((q/pm-1)*100):'—'})`}})});
+  const s=signalCore(fv,pv);
+  if(!s){sig.className='signal';sig.innerHTML='<b>Not enough data in this period</b><span>Zoom out, or wait for more matches and price days: the signal needs at least 3 of each in the dates shown.</span>';return}
+  const head=s.cls==='buy'?'Form is rising faster than card prices. The cards may be undervalued.':s.cls==='sell'?'Card prices are rising faster than form. The cards may be overpriced.':'Form and card prices are moving together.';
+  sig.className='signal '+s.cls;
+  sig.innerHTML=`<b>${head}</b><span>Over the dates shown: form ${pc(s.fc)}, typical asking price ${pc(s.pc)}${famSel()?' for '+esc(famSel())+' cards':''}. A rough guide, not a guarantee.</span>`;
+}
+function drawOverview(S,A0,B0){
+  if(ovw.clientWidth<80)return;
+  const W=ovw.clientWidth,H=ovw.clientHeight,L=34,R=12,iw=W-L-R,op=Math.max(DAY,(B0-A0)*.01),A=A0-op,B=B0+op,x=t=>L+(t-A)/(B-A)*iw;
+  const line=(pts,c,w,dash)=>{if(pts.length<2)return '';const vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),y=v=>6+(H-12)*(1-(hi>lo?(v-lo)/(hi-lo):.5));
+    return `<path d="${pts.map((p,i)=>`${i?'L':'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join('')}" fill="none" stroke="${c}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/>`};
+  let wx0=x(view[0]),wx1=x(view[1]);if(wx1-wx0<26){const c=(wx0+wx1)/2;wx0=Math.max(L,c-13);wx1=Math.min(L+iw,wx0+26);wx0=wx1-26}
+  ovw.innerHTML=`<rect x="${L}" y="0" width="${iw}" height="${H}" rx="8" fill="var(--bg)"/>${line(S.form,'var(--s2)',1.5)}${line(S.price,'var(--s3)',1.5,'4 3')}
+    <rect x="${L}" y="0" width="${Math.max(0,wx0-L)}" height="${H}" fill="var(--card)" opacity=".7"/><rect x="${wx1}" y="0" width="${Math.max(0,L+iw-wx1)}" height="${H}" fill="var(--card)" opacity=".7"/>
+    <rect x="${wx0}" y="1" width="${Math.max(2,wx1-wx0)}" height="${H-2}" rx="6" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="${wx0-5}" y="${H/2-12}" width="10" height="24" rx="4" fill="var(--ink)"/><rect x="${wx1-5}" y="${H/2-12}" width="10" height="24" rx="4" fill="var(--ink)"/>`;
+  ovw.dataset.geo=JSON.stringify([L,iw,A,B,A0,B0]);
+}
+let drag=null;
+ovw.addEventListener('pointerdown',e=>{
+  if(!view||!ovw.dataset.geo)return;const [L,iw,A,B,A0,B0]=JSON.parse(ovw.dataset.geo),b=ovw.getBoundingClientRect(),px=e.clientX-b.left;
+  const tx=v=>L+(v-A)/(B-A)*iw,w0=tx(view[0]),w1=tx(view[1]);
+  let mode=Math.abs(px-w0)<14?'l':Math.abs(px-w1)<14?'r':(px>w0&&px<w1)?'m':'c';
+  if(mode==='c'){const span=view[1]-view[0],c=A+(px-L)/iw*(B-A);view=[c-span/2,c+span/2];if(view[0]<A0)view=[A0,A0+span];if(view[1]>B0)view=[B0-span,B0];mode='m';rangeSel=null;drawChart()}
+  drag={mode,px,v:[...view],iw,A,B,A0,B0};ovw.setPointerCapture(e.pointerId);ovw.style.cursor='grabbing';
+});
+ovw.addEventListener('pointermove',e=>{
+  if(!drag)return;const b=ovw.getBoundingClientRect(),dt=(e.clientX-b.left-drag.px)/drag.iw*(drag.B-drag.A),A=drag.A0,B=drag.B0;let [a,c]=drag.v;
+  if(drag.mode==='m'){const sp=c-a;a=Math.min(Math.max(A,a+dt),B-sp);c=a+sp}else if(drag.mode==='l')a=Math.min(Math.max(A,a+dt),c-DAY);else c=Math.max(Math.min(B,c+dt),a+DAY);
+  view=[a,c];rangeSel=null;drawChart();
+});
+const endDrag=()=>{drag=null;ovw.style.cursor=''};ovw.addEventListener('pointerup',endDrag);ovw.addEventListener('pointercancel',endDrag);
+const chartRO=new ResizeObserver(()=>drawChart());['fig','fig2','fig3','ovwrap'].forEach(id=>chartRO.observe($(id)));
+
+// ---------- Transfermarkt paste parser
+const POS=['goalkeeper','centre-back','center-back','left-back','right-back','sweeper','defensive midfield','central midfield','attacking midfield','left midfield','right midfield','left winger','right winger','second striker','centre-forward','center-forward','striker','defender','midfield','attack'];
+const POSAB={GK:'Goalkeeper',CB:'Centre-Back',LB:'Left-Back',RB:'Right-Back',LWB:'Left-Back',RWB:'Right-Back',DM:'Defensive Midfield',CDM:'Defensive Midfield',CM:'Central Midfield',AM:'Attacking Midfield',CAM:'Attacking Midfield',LM:'Left Midfield',RM:'Right Midfield',LW:'Left Winger',RW:'Right Winger',SS:'Second Striker',CF:'Centre-Forward',ST:'Centre-Forward'};
+const POSALIAS={'attacking midfielder':'Attacking Midfield','central midfielder':'Central Midfield','defensive midfielder':'Defensive Midfield','left midfielder':'Left Midfield','right midfielder':'Right Midfield','centre back':'Centre-Back','center back':'Centre-Back','left back':'Left-Back','right back':'Right-Back','keeper':'Goalkeeper','winger':'Winger','forward':'Centre-Forward','centre forward':'Centre-Forward','center forward':'Centre-Forward'};
+const cap=s=>s.replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
+const isPos=t=>POS.includes(t.toLowerCase())||!!POSAB[t.trim()]||!!POSALIAS[t.trim().toLowerCase()];
+const fullPos=t=>POSAB[t.trim()]||POSALIAS[t.trim().toLowerCase()]||cap(t.trim());
+const CMAP=new Map(COUNTRIES.map(([n])=>[n.toLowerCase(),n]));
+const ALIASC={"ivory coast":"Cote d'Ivoire","côte d'ivoire":"Cote d'Ivoire","usa":"United States","united states of america":"United States","south korea":"Korea, South","korea republic":"Korea, South","türkiye":"Turkey","turkiye":"Turkey","holland":"Netherlands","czechia":"Czech Republic","bosnia and herzegovina":"Bosnia-Herzegovina","bosnia":"Bosnia-Herzegovina","congo dr":"DR Congo","republic of ireland":"Ireland","uae":"United Arab Emirates","cabo verde":"Cape Verde","curaçao":"Curacao","macedonia":"North Macedonia"};
+const country=t=>{const k=String(t||'').trim().toLowerCase();return CMAP.get(k)||ALIASC[k]||null};
+const LG={"Premier League":"Arsenal|Aston Villa|Bournemouth|Brentford|Brighton|Burnley|Chelsea|Crystal Palace|Everton|Fulham|Leeds|Liverpool|Manchester City|Man City|Manchester United|Man Utd|Newcastle|Nottingham Forest|Sunderland|Tottenham|Spurs|West Ham|Wolves|Wolverhampton","LaLiga":"Real Madrid|Barcelona|FC Barcelona|Atletico Madrid|Atlético de Madrid|Athletic Bilbao|Athletic Club|Real Sociedad|Villarreal|Real Betis|Sevilla|Valencia|Girona|Celta Vigo|Osasuna","Serie A":"Inter|Inter Milan|AC Milan|Milan|Juventus|Napoli|SSC Napoli|Roma|AS Roma|Lazio|Atalanta|Fiorentina|Bologna|Como","Bundesliga":"Bayern Munich|Bayern|Bayer Leverkusen|Leverkusen|Borussia Dortmund|Dortmund|RB Leipzig|Eintracht Frankfurt|VfB Stuttgart|Wolfsburg|Gladbach|Freiburg|Hoffenheim","Ligue 1":"Paris Saint-Germain|PSG|Paris SG|Marseille|Monaco|AS Monaco|Lyon|Lille|Nice|Lens|Rennes","Liga Portugal":"Benfica|Sporting CP|Sporting|FC Porto|Porto|Braga","Eredivisie":"Ajax|PSV Eindhoven|PSV|Feyenoord|AZ Alkmaar","Saudi Pro League":"Al-Hilal|Al Hilal|Al-Nassr|Al Nassr|Al-Ittihad|Al-Ahli","Super Lig":"Galatasaray|Fenerbahce|Besiktas","MLS":"Inter Miami|LA Galaxy|LAFC"};
+const CLUBLG=new Map();for(const [l,v] of Object.entries(LG))v.split('|').forEach(c=>CLUBLG.set(norm(c),l));
+const leagueOf=c=>{if(!c)return '';const n=norm(c);return CLUBLG.get(n)||CLUBLG.get(n.replace(/\b(fc|cf|afc|sc|ac|ssc)\b/g,'').replace(/\s+/g,' ').trim())||''};
+const VAL=/^(?:[€£$]\s?[\d.,]+\s?(?:bn|m|k|th\.?)?|[\d.,]+\s?(?:bn|m|k)\s?[€£]?)$/i;
+function parseVal(t){const s=t.toLowerCase().replace(/[€£$\s]/g,''),n=parseFloat(s.replace(/,/g,''));if(isNaN(n))return null;if(s.endsWith('bn'))return n*1000;if(s.endsWith('k')||s.includes('th'))return n/1000;return n}
+const STOP=new Set(['#','name/position','agents','agent','player','players','name','age','nat.','nat','nationality','club','market value','value','position','pos','rank','contract','joined','mv']);
+const isStop=t=>STOP.has(t.trim().toLowerCase());
+function buildRow(buf,valTok){
+  buf=buf.filter(t=>!isStop(t));
+  const dash=/^[-–—‑−]$/.test(valTok),value=dash?null:parseVal(valTok);if(value==null&&!dash)return null;
+  const isText=t=>/\p{L}/u.test(t)&&!/^\d+$/.test(t)&&t.length>1&&!isPos(t)&&!country(t)&&!/\(\d{2}\)/.test(t);
+  const pi=buf.findIndex(t=>isPos(t)),before=(pi>=0?buf.slice(0,pi):buf).filter(isText);
+  let name=before.find((t,i)=>before.indexOf(t)!==i)||null;
+  if(!name&&pi>=0)name=[...before].reverse().find(t=>!leagueOf(t))||null;
+  if(!name)name=buf.find(isText)||null;if(!name||isStop(name))return null;
+  let age=null,pos='',nat='',nat2='',cl='';const ni=buf.indexOf(name);
+  buf.forEach((t,i)=>{const m=t.match(/\((\d{2})\)/);
+    if(/^\d+$/.test(t)){const n=+t;if(i>ni&&n>=15&&n<=45)age=n}
+    else if(m&&+m[1]>=15&&+m[1]<=45)age=+m[1];
+    else if(isPos(t)){if(!pos)pos=fullPos(t)}
+    else if(i>ni&&country(t)){if(!nat)nat=country(t);else if(!nat2&&country(t)!==nat)nat2=country(t)}
+    else if(i>ni&&!cl&&isText(t)&&t!==name)cl=t});
+  return {name,pos,age,value,nat,nat2,club:cl,league:leagueOf(cl)};
+}
+function parse(text){
+  const out=[];let buf=[];
+  for(const line of String(text).replace(/\r/g,'').split('\n')){
+    const sep=line.includes('\t')?'\t':(line.includes(',')&&!/[€£$]\s?\d+,\d/.test(line)?',':'\t');
+    for(let t of line.split(sep)){t=t.trim();if(!t)continue;
+      if((VAL.test(t)&&/\d\s?(bn|m|k|th\.?)\s?[€£$]?$/i.test(t))||(/^[-–—‑−]$/.test(t)&&buf.some(x=>/\p{L}/u.test(x)&&!isStop(x)))){const p=buildRow(buf,t);if(p)out.push(p);buf=[]}
+      else buf.push(t)}
+  }
+  return out;
+}
+
+load();
+</script>
+</body>
+</html>
