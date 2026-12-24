@@ -180,18 +180,18 @@ const PRODUCTS = [
   ['superstars', 'Superstars'], ['match attax', 'Match Attax'], ['chrome', 'Chrome'], ['flagship', 'Flagship'], ['sapphire', 'Sapphire'], ['gold', 'Gold'], ['now', 'Now'],
   ['national treasures', 'National Treasures'], ['immaculate', 'Immaculate'], ['flawless', 'Flawless'], ['eminence', 'Eminence'], ['noir', 'Noir'],
   ['prizm', 'Prizm'], ['select', 'Select'], ['mosaic', 'Mosaic'], ['obsidian', 'Obsidian'], ['donruss', 'Donruss'], ['chronicles', 'Chronicles'],
-  ['megacracks', 'Megacracks'], ['adrenalyn', 'Adrenalyn XL'], ['score', 'Score'], ['instant', 'Instant'], ['impeccable', 'Impeccable'],
+  ['icons', 'Icons'], ['megacracks', 'Megacracks'], ['adrenalyn', 'Adrenalyn XL'], ['score', 'Score'], ['instant', 'Instant'], ['impeccable', 'Impeccable'],
 ];
 const PANINI_ONLY = new Set(['National Treasures', 'Immaculate', 'Flawless', 'Eminence', 'Noir', 'Prizm', 'Select', 'Mosaic', 'Obsidian', 'Donruss', 'Chronicles', 'Megacracks', 'Adrenalyn XL', 'Score', 'Instant', 'Impeccable']);
-const NEEDS_BRAND = new Set(['Gold', 'Now', 'Score', 'Select', 'Instant', 'Focus', 'Heritage', 'Flagship', 'Sapphire', 'Superstars', 'Showtime', 'Knockout', 'Deco']); // common words: only count straight after the brand, e.g. "topps gold"
+const NEEDS_BRAND = new Set(['Icons', 'Gold', 'Now', 'Score', 'Select', 'Instant', 'Focus', 'Heritage', 'Flagship', 'Sapphire', 'Superstars', 'Showtime', 'Knockout', 'Deco']); // common words: only count straight after the brand, e.g. "topps gold"
 const COMPS = [[/\b(ucc|uefa|club competitions?|champions league|ucl)\b/, 'UCC'], [/\b(premier league|epl)\b/, 'Premier League'], [/\bbundesliga\b/, 'Bundesliga'],
   [/\bla ?liga\b/, 'LaLiga'], [/\bmls\b/, 'MLS'], [/\bworld cup\b/, 'World Cup'], [/\beuros?\b|\beuro 20\d\d\b/, 'Euro'], [/\bserie a\b/, 'Serie A']];
 const has = (t, w) => (' ' + t + ' ').includes(' ' + w + ' ');
 export function cardFamily(title) {
   const t = norm(title);
-  let brand = has(t, 'topps') ? 'Topps' : has(t, 'panini') ? 'Panini' : has(t, 'futera') ? 'Futera' : has(t, 'upper deck') ? 'Upper Deck' : null;
+  let brand = has(t, 'topps') ? 'Topps' : has(t, 'panini') ? 'Panini' : has(t, 'futera') ? 'Futera' : has(t, 'upper deck') ? 'Upper Deck' : (has(t, 'club legacyz') || has(t, 'legacyz') || has(t, 'club legacy')) ? 'Club Legacyz' : null;
   const prod = PRODUCTS.find(([w, nm]) => NEEDS_BRAND.has(nm) ? !!brand && has(t, brand.toLowerCase() + ' ' + w) : has(t, w))?.[1] || null;
-  if (prod && (!brand || (brand === 'Topps' && PANINI_ONLY.has(prod)) || (brand === 'Panini' && !PANINI_ONLY.has(prod)))) brand = PANINI_ONLY.has(prod) ? 'Panini' : 'Topps';
+  if (prod && (!brand || (brand === 'Topps' && PANINI_ONLY.has(prod)) || (brand === 'Panini' && !PANINI_ONLY.has(prod) && prod !== 'Icons'))) brand = PANINI_ONLY.has(prod) ? 'Panini' : 'Topps';
   const comp = COMPS.find(([re]) => re.test(t))?.[1] || null;
   if (!brand) return 'Other cards';
   if (prod) return [brand, prod, comp && !(prod === 'Match Attax' && comp === 'UCC') ? comp : null].filter(Boolean).join(' ');
@@ -220,9 +220,10 @@ export function serialOf(t) {
   return ser;
 }
 // Numbering group used for the set breakdown: "/25", "1/1", "Unnumbered", plus " auto" for autographs.
+export const isRookie = t => /\b(rc|rookie|rookies|1st card|first card)\b/i.test(String(t));
 export function cardTier(title) {
   const ser = serialOf(title), auto = /\b(auto|autos|autograph|autographed|on[- ]card auto)\b/i.test(title);
-  return (ser ? (ser === '1' ? '1/1' : '/' + ser) : 'Unnumbered') + (auto ? ' auto' : '');
+  return (ser ? (ser === '1' ? '1/1' : '/' + ser) : 'Unnumbered' + (isRookie(title) ? ' RC' : '')) + (auto ? ' auto' : ''); // unnumbered rookies get their own line
 }
 export function cardLabel(title) {
   const t = ' ' + norm(title) + ' ';
@@ -233,7 +234,7 @@ export function cardLabel(title) {
   const parts = [yr, set, num && '#' + num.toUpperCase(), pars.length && cap(pars.join(' ')), ser && (ser === '1' ? '1/1' : '/' + ser)].filter(Boolean);
   return (parts.length ? parts.join(' ') : 'Unnamed card') + ' ' + (g ? g[1].toUpperCase() + ' ' + g[2] : 'Raw');
 }
-const CARDISH = /\b(topps|panini|futera|upper deck|donruss|prizm|select|chrome|merlin|museum|immaculate|finest|refractor|auto|autograph|rookie|rc|psa|bgs|cgc|sgc|card|cards|match attax|megacracks|noir|mosaic|obsidian)\b|\/\s?\d{1,4}\b/i;
+const CARDISH = /\b(topps|panini|futera|upper deck|legacyz|donruss|prizm|select|chrome|merlin|museum|immaculate|finest|refractor|auto|autograph|rookie|rc|psa|bgs|cgc|sgc|card|cards|match attax|megacracks|noir|mosaic|obsidian)\b|\/\s?\d{1,4}\b/i;
 const JUNK = /\b(lots?|bundle|job lot|joblot|set of|complete set|team set|base set|full set|packs?|box|boxes|blaster|hobby box|mega box|sealed|tin|binder|album|stickers?|shirt|jersey|boots?|signed photo|photo|poster|print|ball|reprint|custom|proxy|digital|nft|collection of|choose|pick your|you pick|select your|multi[- ]?listing|mystery|break|case)\b|\b\d+\s?x\b|\bx\s?\d+\b|\b\d+\s+cards\b/i;
 
 export function cleanListing(title, player) {
@@ -266,6 +267,19 @@ async function ebaySearch(q, offset = 0) {
 const imgOf = it => { const s = it.image?.imageUrl || it.thumbnailImages?.[0]?.imageUrl || ''; return /^https:\/\//.test(s) ? s.replace(/\/s-l\d+\./, '/s-l500.') : ''; };
 const KEEP_ITEM_DAYS = 120, KEEP_DAY_DAYS = 400, DEAL_CUT = 0.25; // a deal = 25%+ below the day's average for the same set and numbering
 
+// A "deal" must be a numbered card (unnumbered cards mix base, inserts and parallels, so their spread is normal),
+// 25%+ below the median of at least 3 OTHER listings with the same set, numbering, autograph and grade (Raw / PSA 10 …).
+const gradeOf = c => (String(c).match(/\b(?:PSA|BGS|CGC|SGC) [\d.]+$|Raw$/) || ['Raw'])[0];
+export function findDeals(rows) {
+  const groups = new Map();
+  for (const r of rows) { if (/^(Unnumbered|1\/1)/.test(r.n)) continue; /* 1/1s are each unique */ const k = r.f + '|' + r.n + '|' + gradeOf(r.c); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  const out = [];
+  for (const g of groups.values()) {
+    if (g.length < 4) continue;
+    for (const r of g) { const others = g.filter(x => x !== r).map(x => x.p), med = median(others); if (r.p <= med * (1 - DEAL_CUT)) out.push({ r, med: r2(med), cnt: others.length, off: Math.round((1 - r.p / med) * 100) }); }
+  }
+  return out;
+}
 async function updateEbay(db, players) {
   if (!EBAY_ID || !EBAY_SECRET) { db.status.ebay = { ok: false, at: TODAY, msg: 'No EBAY_CLIENT_ID / EBAY_CLIENT_SECRET secrets set yet.' }; return; }
   try { await ebayAuth(); } catch (e) { db.status.ebay = { ok: false, at: TODAY, msg: e.message }; log('  ' + e.message); return; }
@@ -309,11 +323,8 @@ async function updateEbay(db, players) {
     for (const r of rows) ((day[r.f] ||= {})[r.n] ||= []).push(r.p);
     for (const f of Object.keys(day)) for (const n of Object.keys(day[f])) { const ps = day[f][n]; day[f][n] = [r2(median(ps)), ps.length]; }
     cf.days[TODAY] = day;
-    // deals: well below the day's average for the same set and numbering
-    for (const r of rows) {
-      const g = day[r.f]?.[r.n]; if (!g || g[1] < 3 || !(r.p <= g[0] * (1 - DEAL_CUT))) continue;
-      deals.push({ k: p.key, name: p.name, id: r.id, c: r.c, f: r.f, n: r.n, p: r.p, med: g[0], cnt: g[1], off: Math.round((1 - r.p / g[0]) * 100), u: r.u, i: r.i, new: !cf.items[r.id] || cf.items[r.id].a === TODAY });
-    }
+    // deals: numbered cards only, compared with the other listings of the same set, numbering and grade
+    for (const d of findDeals(rows)) deals.push({ k: p.key, name: p.name, id: d.r.id, c: d.r.c, t: d.r.t, rc: isRookie(d.r.t), f: d.r.f, n: d.r.n, p: d.r.p, med: d.med, cnt: d.cnt, off: d.off, u: d.r.u, i: d.r.i, new: !cf.items[d.r.id] || cf.items[d.r.id].a === TODAY });
     for (const d of Object.keys(cf.days)) if (d < dayCut) delete cf.days[d];
     cf.at = TODAY;
     await fs.writeFile(path, JSON.stringify(cf));
@@ -333,23 +344,58 @@ async function wiki(params) {
   return (await res.json()).query?.pages || [];
 }
 const footy = pg => /football|soccer/i.test(pg.description || '') && pg.thumbnail?.source;
+// Wikimedia Commons search: for current players, look for a photo taken at their club (the file name or caption mentions the club),
+// preferring head-and-shoulders (portrait-shaped) and recent pictures. Falls back to the Wikipedia article photo.
+async function commons(search) {
+  const u = new URL('https://commons.wikimedia.org/w/api.php');
+  for (const [k, v] of Object.entries({ action: 'query', format: 'json', formatversion: '2', generator: 'search', gsrnamespace: '6', gsrlimit: '20', gsrsearch: search,
+    prop: 'imageinfo', iiprop: 'url|size|mime', iiurlwidth: '500' })) u.searchParams.set(k, v);
+  const res = await fetch(u, { headers: { 'User-Agent': 'PlayerValueIndex/1.0 (personal, non-commercial; github.com)' } });
+  if (!res.ok) throw new Error('Commons HTTP ' + res.status);
+  return (await res.json()).query?.pages || [];
+}
+const clubCore = c => norm(c || '').split(' ').filter(w => w.length > 2 && !STRIP.has(w)).join(' ');
+async function clubPhoto(p) {
+  const club = clubCore(p.club); if (!club) return null;
+  const sur = norm(p.name).split(' ').filter(w => w.length > 2), yearNow = +TODAY.slice(0, 4);
+  const pages = await commons(`${p.name} ${club} filetype:bitmap`);
+  const scored = pages.map(pg => {
+    const ii = pg.imageinfo?.[0], t = norm(pg.title.replace(/^File:/, '').replace(/\.\w+$/, ''));
+    if (!ii || !/jpe?g|png|webp/.test(ii.mime || '') || !ii.thumburl || ii.width < 250) return null;
+    if (!sur.every(w => (' ' + t + ' ').includes(' ' + w + ' ')) && !(' ' + t + ' ').includes(' ' + sur.at(-1) + ' ')) return null;
+    const shape = ii.height / ii.width, yr = Math.max(0, ...(t.match(/\b(19|20)\d{2}\b/g) || []).map(Number));
+    let sc = 100 - (pg.index || 0) * 3;
+    if (club.split(' ').some(w => (' ' + t + ' ').includes(' ' + w + ' '))) sc += 40;      // club named in the file name
+    if (/\b(national|selecao|seleccion|nationalmannschaft|equipe de france|england|euro|world cup|nations league|copa america|afcon|qualifier)\b/.test(t)) sc -= 60; // international duty
+    if (shape >= 1.1) sc += 30; else if (shape >= 0.9) sc += 10; else sc -= 15;            // portraits crop best in a circle
+    if (yr) sc += Math.max(-30, (yr - (yearNow - 1)) * 8);                                  // newer is better
+    return { src: ii.thumburl, page: ii.descriptionurl || 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(pg.title), sc };
+  }).filter(x => x && x.sc > 60).sort((a, b) => b.sc - a.sc);
+  return scored[0] || null;
+}
+const PHOTO_VER = 2;
 async function updatePhotos(db, players) {
-  db.photos ||= {}; let found = 0, tried = 0;
+  db.photos ||= {}; let found = 0, tried = 0, clubN = 0, errs = 0;
   for (const p of players) {
     if (p.photo) { db.photos[p.key] = { src: p.photo, at: TODAY, own: true }; continue; }
-    const old = db.photos[p.key];
-    if (old && !old.own && daysBetween(old.at, TODAY) < (old.src ? 30 : 7) && old.q === (p.wiki || p.name)) continue;
+    const q = [p.wiki || p.name, p.club || ''].join('|'), old = db.photos[p.key];
+    if (old && !old.own && old.v === PHOTO_VER && old.q === q && daysBetween(old.at, TODAY) < (old.src ? 30 : 7)) continue;
     tried++;
-    let pg = null;
+    let hit = null;
     try {
-      pg = (await wiki({ titles: p.wiki || p.name })).find(footy);
-      if (!pg && !p.wiki) { await sleep(300); pg = (await wiki({ generator: 'search', gsrsearch: `${p.name} footballer`, gsrlimit: '5' })).sort((a, b) => (a.index || 0) - (b.index || 0)).find(footy); }
-    } catch (e) { log('  photo ' + p.name + ': ' + e.message); continue; }
-    db.photos[p.key] = pg ? { src: pg.thumbnail.source, page: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(pg.title.replace(/ /g, '_')), at: TODAY, q: p.wiki || p.name } : { src: null, at: TODAY, q: p.wiki || p.name };
-    if (pg) found++;
+      if (!p.legacy && !p.wiki) { hit = await clubPhoto(p); if (hit) { hit.club = true; clubN++; } await sleep(300); }
+      if (!hit) {
+        let pg = (await wiki({ titles: p.wiki || p.name })).find(footy);
+        if (!pg && !p.wiki) { await sleep(300); pg = (await wiki({ generator: 'search', gsrsearch: `${p.name} footballer`, gsrlimit: '5' })).sort((a, b) => (a.index || 0) - (b.index || 0)).find(footy); }
+        if (pg) hit = { src: pg.thumbnail.source, page: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(pg.title.replace(/ /g, '_')) };
+      }
+    } catch (e) { errs++; log('  photo ' + p.name + ': ' + e.message); await sleep(2000); continue; }
+    db.photos[p.key] = hit ? { src: hit.src, page: hit.page, club: !!hit.club, at: TODAY, q, v: PHOTO_VER } : { src: null, at: TODAY, q, v: PHOTO_VER };
+    if (hit) found++;
     await sleep(300);
   }
-  db.status.photos = { ok: true, at: TODAY, msg: `${Object.values(db.photos).filter(x => x.src).length} of ${players.length} players have a photo${tried ? ` (${found} of ${tried} found today)` : ''}.` };
+  const have = players.filter(p => db.photos[p.key]?.src).length, miss = players.filter(p => !db.photos[p.key]?.src).map(p => p.name);
+  db.status.photos = { ok: errs === 0, at: TODAY, msg: `${have} of ${players.length} players have a photo${tried ? ` (looked up ${tried} today: ${found} found, ${clubN} in club kit${errs ? `, ${errs} lookups failed and will retry` : ''})` : ''}.${miss.length ? ` No photo yet: ${miss.slice(0, 12).join(', ')}${miss.length > 12 ? ` and ${miss.length - 12} more` : ''}. Add "photo" or "wiki" for them in players.json.` : ''}` };
 }
 
 // ---------------------------------------------------------------- headlines (RSS)
@@ -428,7 +474,7 @@ export function discordText(db, players) {
   if (up.length) L.push('📈 **Risers, 7 days:** ' + up.map(fmtm).join(' · '));
   if (dn.length) L.push('📉 **Fallers, 7 days:** ' + dn.map(fmtm).join(' · '));
   const deals = (db.deals?.d === TODAY ? db.deals.list : []).filter(d => d.new).slice(0, 5);
-  if (deals.length) { L.push('💸 **New possible deals** (25%+ below the average for the same set and numbering):'); deals.forEach(d => L.push(`• ${d.name}: ${d.c.replace(/ Raw$/, '')} for ${gbp(d.p)}, ${d.off}% below ${gbp(d.med)} <${d.u}>`)); }
+  if (deals.length) { L.push('💸 **New possible deals** (numbered cards 25%+ below others with the same set, numbering and grade):'); deals.forEach(d => L.push(`• ${d.name}: ${d.rc ? '[RC] ' : ''}${d.c.replace(/ Raw$/, '')} for ${gbp(d.p)}, ${d.off}% below ${gbp(d.med)} <${d.u}>`)); }
   const fresh = (db.news || []).filter(n => n.added === TODAY).slice(0, 3);
   if (fresh.length) { L.push('📰 **Headlines:**'); fresh.forEach(n => L.push(`• ${n.players.map(k => nm[k]).filter(Boolean).join(', ')}: ${n.t} <${n.u}>`)); }
   const games = Object.entries(db.perf || {}).flatMap(([k, pm]) => Object.entries(pm).map(([id, e]) => ({ k, e, m: db.matches[id] }))).filter(x => x.m && daysBetween(x.m.d, TODAY) <= 1 && (x.e.g || x.e.a));

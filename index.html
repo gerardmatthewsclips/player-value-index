@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Player Value Index</title>
 <meta name="description" content="A stock market for football cards: eBay card prices against player form, updated daily.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%233d8bff%27/%3E%3Cpath d=%27M6 22l6-6 4 4 10-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23e9b949%27/%3E%3Cpath d=%27M6 22l6-6 4 4 10-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
-:root{--bg:light-dark(#f3f6f4,#07090c);--ink:light-dark(#0c1a14,#e8edf2);--muted:light-dark(#52635b,#8b97a5);
---pitch:light-dark(#0d4a35,#0d1b2e);--card:light-dark(#ffffff,#0e1217);--line:light-dark(#dbe4df,#1d242d);
---accent:#3d8bff;--onpitch:#f2fbf6;--up:#2bd47d;--down:#ff5d55}
+:root{--bg:#0a1424;--ink:#edf2fa;--muted:#8d9dba;
+--pitch:#10213d;--card:#101d33;--line:#21314c;--gold:#e9b949;--disp:"Archivo","Archivo Black",system-ui,sans-serif;
+--accent:#e9b949;--onpitch:#f2fbf6;--up:#2bd47d;--down:#ff5d55}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header.band{background:linear-gradient(180deg,#0c1626,var(--bg));border-bottom:1px solid var(--line);color:var(--onpitch);position:relative;overflow:hidden}
+header.band{background:linear-gradient(180deg,#0f1f3a,var(--bg));border-bottom:1px solid var(--line);color:var(--onpitch);position:relative;overflow:hidden}
 header.band::after{content:"";position:absolute;inset:auto -10% -60% auto;width:520px;height:520px;border:3px solid rgba(255,255,255,.06);border-radius:50%;pointer-events:none}
-h1{font:800 clamp(34px,6vw,52px)/1.05 "IBM Plex Sans Condensed",sans-serif;margin:0 0 6px;text-wrap:balance}
+h1{font:800 clamp(34px,6vw,52px)/1.05 var(--disp);margin:0 0 6px;text-wrap:balance}
 .sub{margin:0 0 22px;color:rgba(242,251,246,.8);max-width:60ch}
 .bar{display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:1}
 .search{flex:1 1 280px;position:relative}
@@ -30,32 +30,32 @@ input[type=search]{width:100%;height:52px;padding:0 16px 0 44px}
 select{height:52px;padding:0 12px;flex:0 0 auto}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px;color:var(--muted)}
-.meta b{color:var(--ink);font:700 22px "IBM Plex Sans Condensed",sans-serif}
+.meta b{color:var(--ink);font:700 22px var(--disp)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
 .card{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;animation:in .25s ease both}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
-.ph{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 24px "IBM Plex Sans Condensed",sans-serif;color:#fff;position:relative}
+.ph{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 24px var(--disp);color:#fff;position:relative}
 .ph img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .card:hover{border-color:var(--accent)}
 .flag{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:18px;line-height:1;vertical-align:-2px}
 .nat{font-size:14px;color:var(--muted);margin:0 0 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .rk{position:absolute;bottom:-4px;right:-6px;background:var(--ink);color:var(--bg);font:700 12px/1 "IBM Plex Sans",sans-serif;padding:4px 6px;border-radius:8px}
-.nm{font:700 20px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 2px;overflow-wrap:anywhere}
+.nm{font:700 20px/1.1 var(--disp);margin:0 0 2px;overflow-wrap:anywhere}
 .pos{color:var(--muted);font-size:14px;margin:0 0 4px}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .age{font-size:14px;color:var(--muted);white-space:nowrap}
-.val{font:800 26px/1 "IBM Plex Sans Condensed",sans-serif;color:var(--accent);white-space:nowrap}
+.val{font:800 26px/1 var(--disp);color:var(--accent);white-space:nowrap}
 .empty{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:32px;text-align:center;color:var(--muted)}
-.empty h2{font:700 26px "IBM Plex Sans Condensed",sans-serif;color:var(--ink);margin:0 0 6px}
+.empty h2{font:700 26px var(--disp);color:var(--ink);margin:0 0 6px}
 .imp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px)}
-.imp h2{font:700 28px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 8px}
+.imp h2{font:700 28px/1.1 var(--disp);margin:0 0 8px}
 .imp ol{margin:0 0 14px;padding-left:20px;color:var(--muted)}
 .imp a{color:var(--accent)}
 textarea{width:100%;min-height:150px;padding:12px;border-color:var(--line);resize:vertical}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 button{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+button.pri{background:var(--accent);border-color:var(--accent);color:#14110a}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:12px;position:relative;z-index:1}
 .filters label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:rgba(242,251,246,.85)}
 .filters select,.filters input{width:100%;height:46px;padding:0 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:12px}
@@ -63,8 +63,8 @@ button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .factions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;position:relative;z-index:1}
 .factions button{border-color:rgba(242,251,246,.6);color:var(--onpitch);min-height:40px}
 .active{color:rgba(242,251,246,.85);font-size:14px}
-.tape{position:sticky;top:56px;z-index:19;background:#020504;border-bottom:1px solid var(--line);overflow:hidden;height:40px;display:flex;align-items:center}
-.tape .live{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;height:100%;background:#16202c;color:var(--up)!important;color:#fff;font:700 14px "IBM Plex Sans Condensed",sans-serif;letter-spacing:.02em;z-index:1}
+.tape{position:sticky;top:56px;z-index:19;background:#071020;border-bottom:1px solid var(--line);overflow:hidden;height:40px;display:flex;align-items:center}
+.tape .live{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;height:100%;background:#13233f;color:var(--up)!important;color:#fff;font:700 14px var(--disp);letter-spacing:.02em;z-index:1}
 .tape .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--up);animation:blink 1.6s infinite}
 @keyframes blink{50%{opacity:.25}}
 .tape .vp{overflow:hidden;flex:1;height:100%;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
@@ -72,27 +72,27 @@ button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .tape:hover .track{animation-play-state:paused}
 @keyframes tape{to{transform:translateX(-50%)}}
 .tk{display:inline-flex;align-items:baseline;gap:8px;padding:0 18px;border-right:1px solid var(--line);white-space:nowrap;font-size:15px;color:var(--ink);text-decoration:none;cursor:pointer;background:none;border-top:0;border-bottom:0;border-left:0;min-height:0;border-radius:0}
-.tk b{font:700 16px "IBM Plex Sans Condensed",sans-serif;letter-spacing:.02em}
+.tk b{font:700 16px var(--disp);letter-spacing:.02em}
 .up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--muted)}
 @media(prefers-reduced-motion:reduce){.track{animation:none}.tape .vp{overflow-x:auto}.tape .live::before{animation:none}}
 .mkt{display:grid;gap:16px}
 .mhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
-.mhead h2{font:800 clamp(28px,4vw,38px)/1.05 "IBM Plex Sans Condensed",sans-serif;margin:0}
+.mhead h2{font:800 clamp(28px,4vw,38px)/1.05 var(--disp);margin:0}
 .mhead p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .stat>span{display:block;font-size:13px;color:var(--muted);font-weight:600}
-.stat b{font:800 32px/1.1 "IBM Plex Sans Condensed",sans-serif}
+.stat b{font:800 32px/1.1 var(--disp)}
 .stat i{display:block;font-style:normal;font-size:13px;color:var(--muted)}
 .boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
 .board{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 8px}
-.board h3{font:700 22px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 2px;display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+.board h3{font:700 22px/1.1 var(--disp);margin:0 0 2px;display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
 .board h3 small{font:600 13px "IBM Plex Sans",sans-serif;color:var(--muted)}
 .board .hint{color:var(--muted);font-size:13px;margin:0 0 8px}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit;font:inherit;border-radius:0;min-height:0}
 .mrow:hover .mn{color:var(--accent)}
 .mrow .mn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mrow .mn b{font:700 16px "IBM Plex Sans Condensed",sans-serif;margin-right:6px;letter-spacing:.02em}
+.mrow .mn b{font:700 16px var(--disp);margin-right:6px;letter-spacing:.02em}
 .mrow .mc{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mrow .mp{text-align:right;font-weight:700;white-space:nowrap}
 .mrow .mx{text-align:right;font-size:14px;font-weight:700;white-space:nowrap}
@@ -111,8 +111,8 @@ button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .pchips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cprice{font-size:14px;margin:0 0 8px;white-space:nowrap}
 .appbar{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:18px;padding:0 max(3vw,14px);background:rgba(7,9,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font:700 19px "IBM Plex Sans Condensed",sans-serif;color:var(--ink);background:none;border:0;padding:0;min-height:0;cursor:pointer}
-.brand i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;font:700 13px "IBM Plex Sans Condensed",sans-serif;font-style:normal}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px var(--disp);color:var(--ink);background:none;border:0;padding:0;min-height:0;cursor:pointer}
+.brand i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--accent);color:#14110a;font:800 13px var(--disp);font-style:normal}
 .tabs{display:flex;gap:2px;height:100%}
 .tabs button,.tabbar button{border:0;border-radius:0;background:none;color:var(--muted);font:600 15px "IBM Plex Sans",sans-serif;padding:0 14px;min-height:0;height:100%;position:relative}
 .tabs button.on{color:var(--ink)}.tabs button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
@@ -148,9 +148,9 @@ button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .fresh button{min-height:34px;padding:0 10px;font-size:14px;border-color:var(--line)}
 .upgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:16px}
 .upgrid .imp{margin:0}
-.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px "IBM Plex Sans",sans-serif;margin-right:8px;vertical-align:3px}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#14110a;font:700 14px "IBM Plex Sans",sans-serif;margin-right:8px;vertical-align:3px}
 .home{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px);grid-column:1/-1}
-.home h2{font:700 30px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 6px}
+.home h2{font:700 30px/1.1 var(--disp);margin:0 0 6px}
 .home p{color:var(--muted);margin:0 0 16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border-radius:999px;border-width:2px;border-color:var(--line);min-height:44px}
@@ -161,7 +161,7 @@ button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .phead .ph{width:96px;height:96px;font-size:36px}
 .phead h1{margin:0 0 4px}
 .phead .info{color:rgba(242,251,246,.85);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-.phead .pv{font:800 clamp(30px,5vw,44px)/1 "IBM Plex Sans Condensed",sans-serif;color:#fff;text-align:right;white-space:nowrap}
+.phead .pv{font:800 clamp(30px,5vw,44px)/1 var(--disp);color:#fff;text-align:right;white-space:nowrap}
 .phead .pv small{display:block;font:600 13px "IBM Plex Sans",sans-serif;color:rgba(242,251,246,.75)}
 .phead .pcard{margin-top:6px;font-size:15px;color:#fff}
 .phead button{border-color:rgba(242,251,246,.6);color:var(--onpitch);margin-top:10px;min-height:40px}
@@ -169,20 +169,20 @@ button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;margin:16px 0}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .tile span{display:block;font-size:13px;color:var(--muted);font-weight:600}
-.tile b{font:800 30px/1.1 "IBM Plex Sans Condensed",sans-serif}
+.tile b{font:800 30px/1.1 var(--disp)}
 .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
 .setc{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-height:0;display:block;width:100%}
 .setc:hover,.setc.on{border-color:var(--accent)}
-.setc b{display:block;font:700 17px "IBM Plex Sans Condensed",sans-serif}
+.setc b{display:block;font:700 17px var(--disp)}
 .setc .sn{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px}
-.setc .sn strong{font:700 22px "IBM Plex Sans Condensed",sans-serif}
+.setc .sn strong{font:700 22px var(--disp)}
 .setc small{color:var(--muted);font-size:13px;display:block}
 .setc svg{display:block;width:100%;height:64px;margin:6px 0 2px}
 .retb{display:inline-block;font:700 12px "IBM Plex Sans",sans-serif;padding:2px 8px;border-radius:6px;background:rgba(224,164,58,.16);color:#f2c46b;margin-left:6px;vertical-align:3px}
 .tf{display:flex;gap:4px;margin:4px 0}.tf i{display:grid!important;place-items:center;width:28px;height:28px;border-radius:6px;font:700 15px "IBM Plex Sans",sans-serif;color:#fff}.tf .rW{background:#1e8a4c}.tf .rD{background:#6b7480}.tf .rL{background:#c2372d}
 .tile i{display:block;font-style:normal;font-size:13px;color:var(--muted)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,24px);margin-bottom:16px}
-.panel h2{font:700 26px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 4px}
+.panel h2{font:700 26px/1.1 var(--disp);margin:0 0 4px}
 .panel .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-bottom:6px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -198,10 +198,10 @@ button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .cardsel{display:flex;align-items:center;gap:8px;font-weight:600;margin:4px 0 8px;flex-wrap:wrap}
 .cardsel select{height:44px;border:2px solid var(--line);background:var(--bg);padding:0 10px;max-width:100%;flex:1 1 220px}
-.gt{font:700 20px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:18px 0 6px}
+.gt{font:700 20px/1.1 var(--disp);margin:18px 0 6px}
 .legend i.dash{background:none;border-top:3px dashed;height:0}
 .signal{border-radius:14px;padding:14px 16px;margin:6px 0 12px;background:var(--bg);border:1px solid var(--line)}
-.signal b{display:block;font:700 22px/1.15 "IBM Plex Sans Condensed",sans-serif}
+.signal b{display:block;font:700 22px/1.15 var(--disp)}
 .signal span{color:var(--muted);font-size:14px}
 .signal.buy{border-left:6px solid #1e8a4c}.signal.sell{border-left:6px solid #d23f31}.signal.hold{border-left:6px solid #d9822b}
 .fig.big{min-height:clamp(320px,48vh,480px)}
@@ -228,7 +228,7 @@ table.ml{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
 .ov{position:fixed;inset:0;background:rgba(4,12,9,.6);display:none;place-items:center;padding:16px;z-index:10}
 .ov.on{display:grid}
 .dlg{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;width:min(440px,100%);max-height:90vh;overflow:auto}
-.dlg h2{font:700 28px/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 16px}
+.dlg h2{font:700 28px/1.1 var(--disp);margin:0 0 16px}
 .dlg .ph{width:96px;height:96px;font-size:34px;margin-bottom:14px}
 .fld{display:block;margin-bottom:14px;font-weight:600}
 .fld input[type=text]{display:block;width:100%;margin-top:6px;height:48px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
@@ -242,7 +242,7 @@ button.del{border-color:var(--accent);color:var(--accent)}
 .legend i.bnd{width:18px;height:10px;border-radius:3px;background:var(--s3);opacity:.3}
 .legend i.dot{width:10px;height:10px;border-radius:50%;background:var(--s1)}
 .lix{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:4px 0 10px}
-.lix b{display:block;font:800 40px/1 "IBM Plex Sans Condensed",sans-serif}
+.lix b{display:block;font:800 40px/1 var(--disp)}
 .lix svg{width:100%;height:64px;display:block}
 .ml a{color:var(--ink);font-weight:600}.ml a:hover{color:var(--accent)}
 .ml small{font-size:12px}
@@ -260,23 +260,23 @@ button.del{border-color:var(--accent);color:var(--accent)}
 .tip .tt{white-space:normal;max-width:220px;overflow:hidden}.tip small{opacity:.7}
 .pick{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;background:var(--bg);border:1px solid var(--accent);border-radius:14px;padding:12px;margin:10px 0 16px}
 .pick img{width:120px;height:160px;object-fit:contain;border-radius:8px;background:var(--card)}
-.pick b{font:700 24px "IBM Plex Sans Condensed",sans-serif}.pick .lc{font-weight:600;margin:4px 0 2px}
+.pick b{font:700 24px var(--disp)}.pick .lc{font-weight:600;margin:4px 0 2px}
 .xbtn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .lcard{display:flex;flex-direction:column;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;color:var(--ink);text-decoration:none}
 .lcard:hover{border-color:var(--accent)}
 .lcard img,.lcard .noimg{width:100%;aspect-ratio:3/4;object-fit:contain;border-radius:8px;background:var(--card);margin-bottom:6px}
 .lcard .noimg{display:grid;place-items:center;color:var(--muted);font-size:13px}
-.lcard b{font:700 20px "IBM Plex Sans Condensed",sans-serif}.lcard .lc{font-size:13px;font-weight:600;line-height:1.3}.lcard small{color:var(--muted);font-size:12px;line-height:1.3}
+.lcard b{font:700 20px var(--disp)}.lcard .lc{font-size:13px;font-weight:600;line-height:1.3}.lcard small{color:var(--muted);font-size:12px;line-height:1.3}
 .more{margin-top:12px;min-height:44px;width:100%;border-radius:12px}
 #xtr{margin:6px 0 18px}
 .xrow{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:start}
-.xh b{display:block;font:700 17px "IBM Plex Sans Condensed",sans-serif}.xh small{color:var(--muted)}
+.xh b{display:block;font:700 17px var(--disp)}.xh small{color:var(--muted)}
 .xpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
 .xc{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;color:var(--ink);text-decoration:none}
 a.xc:hover{border-color:var(--accent)}
 .xc img,.xc .noimg{width:54px;height:72px;object-fit:contain;border-radius:6px;background:var(--card)}
-.xc b{display:block;font:700 20px "IBM Plex Sans Condensed",sans-serif}.xc small{display:block;color:var(--muted);font-size:12px}.xc .lc{display:block;font-size:13px;font-weight:600;line-height:1.3}
+.xc b{display:block;font:700 20px var(--disp)}.xc small{display:block;color:var(--muted);font-size:12px}.xc .lc{display:block;font-size:13px;font-weight:600;line-height:1.3}
 @media(max-width:600px){.xrow{grid-template-columns:1fr}}
 .starb{grid-column:1/-1;justify-self:start;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:600 15px "IBM Plex Sans",sans-serif;cursor:pointer}
 .starb.on{border-color:#d9a400;color:#d9a400}
@@ -284,6 +284,65 @@ a.xc:hover{border-color:var(--accent)}
 .deal{display:inline-block;font:600 12px "IBM Plex Sans",sans-serif;background:var(--up);color:#fff;border-radius:6px;padding:2px 6px;vertical-align:middle}
 .pricey{display:inline-block;font:600 12px "IBM Plex Sans",sans-serif;background:var(--line);color:var(--ink);border-radius:6px;padding:2px 6px;vertical-align:middle}
 .newb{color:var(--accent)!important;font-weight:600}
+.rc{display:inline-block;font:700 11px "IBM Plex Sans",sans-serif;letter-spacing:.04em;background:#d9a400;color:#111;border-radius:5px;padding:1px 5px;vertical-align:1px}
+.ph img{object-fit:cover;object-position:50% 12%}
+.ph img.wide{object-position:50% 25%}
+.ph img.tall{inset:auto;width:170%;height:auto;max-width:none;left:-35%;top:-2%;border-radius:0;object-fit:fill}
+/* ---- design pass: floodlight navy + card gold, Archivo display ---- */
+h1,h2,h3,.mhead h2,.gt{font-family:var(--disp);font-stretch:112%;letter-spacing:-.01em}
+.brand span{font:800 19px var(--disp);font-stretch:115%;letter-spacing:-.01em}
+.appbar{background:rgba(10,20,36,.86);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px)}
+.card,.board,.panel,.tile,.setc{border-color:var(--line)}
+.card:hover{border-color:rgba(233,185,73,.6)}
+.pchips button.on,.seg button.on,.ranges button.on{background:var(--gold);color:#14110a;border-color:var(--gold)}
+/* market hero */
+.hero{position:relative;background:linear-gradient(180deg,#12264a 0%,#0e1c34 70%);border:1px solid #2a3f63;border-radius:22px;padding:clamp(18px,3vw,30px);margin-bottom:18px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 79px,rgba(255,255,255,.025) 79px 80px);pointer-events:none}
+.hhead{display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap;position:relative}
+.hhead h2{font:800 clamp(30px,4.6vw,46px)/1 var(--disp);font-stretch:118%;margin:0 0 6px}
+.hhead p{margin:0;color:var(--muted);font-size:14px;max-width:56ch}
+.hnum{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:14px 0 4px;position:relative}
+.hnum b{font:800 clamp(54px,9vw,92px)/.95 var(--disp);font-stretch:100%;color:var(--gold);letter-spacing:-.03em}
+.hnum span{font:700 20px var(--disp)}.hnum .flat{font:500 14px "IBM Plex Sans",sans-serif;color:var(--muted)}
+.hfig{min-height:clamp(200px,30vh,300px)}
+/* graded slab */
+.slab{--rx:0deg;--ry:0deg;--mx:50%;--my:30%;position:relative;border-radius:24px;padding:8px 10px 10px;background:linear-gradient(160deg,#20345a,#0c182d 60%,#16284a);border:1px solid #33507e;box-shadow:0 26px 60px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08);transform:perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.slab.lit{transition:transform .08s linear}
+.slabl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 10px 9px;font:600 14px "IBM Plex Sans",sans-serif;color:#cdd7ea}
+.slabl span:first-child{font:800 14px var(--disp);font-stretch:118%;color:var(--gold)}
+.slab .phead{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#1d3a6b 0%,#10213d 55%,#0b1830 100%);border:1px solid rgba(233,185,73,.45);border-radius:16px}
+.slab .phead::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.28),transparent 38%),
+  linear-gradient(115deg,transparent 15%,rgba(255,96,170,.22) 32%,rgba(90,205,255,.22) 48%,rgba(255,228,130,.22) 64%,transparent 82%);
+  background-size:100% 100%,260% 260%;background-position:center,var(--mx) var(--my);mix-blend-mode:color-dodge;opacity:.3;transition:opacity .35s}
+.slab.lit .phead::after{opacity:.95}
+.slab .phead>*{position:relative;z-index:1}
+.slab .ph{box-shadow:0 0 0 3px rgba(233,185,73,.55)}
+@media(prefers-reduced-motion:reduce){.slab{transform:none!important;transition:none}}
+/* brand filter */
+.brandrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.brandrow button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px var(--disp);font-stretch:108%;cursor:pointer}
+.brandrow button span{font:500 13px "IBM Plex Sans",sans-serif;color:var(--muted);margin-left:4px}
+.brandrow button.on{background:var(--gold);border-color:var(--gold);color:#14110a}.brandrow button.on span{color:#3a2f12}
+.jguide{margin-top:16px}
+.jguide code{font:13px ui-monospace,Menlo,monospace;background:var(--bg);padding:1px 5px;border-radius:5px}
+.jwarn{background:rgba(233,185,73,.1);border:1px solid rgba(233,185,73,.4);border-radius:12px;padding:12px 14px;margin:10px 0 14px;font-size:15px}
+.jguide details{border-top:1px solid var(--line);padding:4px 0}
+.jguide summary{cursor:pointer;font:700 18px var(--disp);font-stretch:108%;padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.jguide summary::-webkit-details-marker{display:none}
+.jguide summary::after{content:"+";font:400 26px "IBM Plex Sans",sans-serif;color:var(--gold);transition:transform .2s}
+.jguide details[open] summary::after{transform:rotate(45deg)}
+.jguide details>p{margin:0 0 10px;max-width:70ch}
+.jcode{position:relative;margin:0 0 12px}
+.jcode pre{margin:0;background:#081120;border:1px solid var(--line);border-radius:12px;padding:12px 84px 12px 14px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;color:#e6edf8}
+.jcopy{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px "IBM Plex Sans",sans-serif;cursor:pointer}
+.pctool{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;padding-bottom:10px}
+.pcprev{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pcprev .ph.big{width:140px;height:140px;font-size:44px;box-shadow:0 0 0 3px rgba(233,185,73,.55)}
+.pcctl label{display:grid;grid-template-columns:120px minmax(0,1fr) 48px;align-items:center;gap:10px;margin-bottom:10px;font-weight:600;font-size:15px}
+.pcctl label:first-child{grid-template-columns:120px minmax(0,1fr)}
+.pcctl input[type=range]{accent-color:var(--gold);height:32px}
+@media(max-width:600px){.pctool{grid-template-columns:1fr}.pcprev{flex-direction:row;justify-content:center}.pcctl label{grid-template-columns:1fr 48px}.pcctl label:first-child{grid-template-columns:1fr}.pcctl label>input,.pcctl label>select{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
 <body>
@@ -389,6 +448,90 @@ a.xc:hover{border-color:var(--accent)}
       <div class="btns"><button class="pri" id="copyout">Copy list</button><a id="ghedit" class="btnlink" target="_blank" rel="noopener noreferrer">Open players.json on GitHub</a><button id="undo">Start again</button></div>
       <div class="msg" id="outmsg" role="status"></div>
     </section>
+    <section class="imp jguide" id="jguide">
+      <h2>Edit players.json yourself</h2>
+      <p class="hint">Every player on the site comes from one file, <b>players.json</b>. To change it: tap <a class="ghlink" target="_blank" rel="noopener noreferrer">Open players.json on GitHub</a>, tap the pencil, make your change, then tap <b>Commit changes</b>. The site updates a few minutes later. Each player is one block between <code>{</code> and <code>}</code>. Every line inside a block except the last ends with a comma.</p>
+      <div class="jwarn"><b>On iPad, turn off Smart Punctuation first.</b> It swaps " for curly quotes, which breaks the file. Go to Settings, General, Keyboard and switch off Smart Punctuation. If something goes wrong anyway, paste the file into the checker at the bottom of this section.</div>
+
+      <details open><summary>Re-centre a player's photo</summary>
+        <div class="pctool">
+          <div class="pcprev"><div class="ph big" id="pcph"></div><div class="ph" id="pcph2"></div></div>
+          <div class="pcctl">
+            <label>Player<select id="pcsel"></select></label>
+            <label>Up and down <input type="range" id="pcy" min="0" max="100" value="12"><span id="pcyv"></span></label>
+            <label>Left and right <input type="range" id="pcx" min="0" max="100" value="50"><span id="pcxv"></span></label>
+            <p class="hint">Slide until the face sits in the middle of the circle. Then add this line inside that player's block:</p>
+            <div class="jcode"><pre id="pcout"></pre><button class="jcopy" data-copy="pcout">Copy</button></div>
+          </div>
+        </div>
+      </details>
+
+      <details><summary>Use your own photo</summary>
+        <p>Find a photo online, press and hold it, choose <b>Open in New Tab</b>, then copy the address from the address bar. It must start with https. Add it inside the player's block:</p>
+        <div class="jcode"><pre id="jx1">"photo": "https://example.com/lamine-yamal.jpg",</pre><button class="jcopy" data-copy="jx1">Copy</button></div>
+        <p class="hint">Your photo always replaces the automatic one. Delete the line to go back to automatic.</p>
+      </details>
+
+      <details><summary>Fix a wrong photo (wrong person)</summary>
+        <p>Give the exact title of the player's Wikipedia page, as it appears at the top of the article:</p>
+        <div class="jcode"><pre id="jx2">"wiki": "Ronaldo (Brazilian footballer)",</pre><button class="jcopy" data-copy="jx2">Copy</button></div>
+      </details>
+
+      <details><summary>Add a player by hand</summary>
+        <p>Paste a new block after another player's closing <code>}</code>, with a comma between the two blocks. Only <code>name</code> is required; the rest helps filters and graphs.</p>
+        <div class="jcode"><pre id="jx3">{
+  "name": "Lamine Yamal",
+  "pos": "Right Winger",
+  "born": "2007-07-13",
+  "nat": "Spain",
+  "club": "FC Barcelona",
+  "league": "LaLiga",
+  "value": 180,
+  "valueDate": "2026-11-25"
+}</pre><button class="jcopy" data-copy="jx3">Copy</button></div>
+        <p class="hint"><code>value</code> is the market value in £ millions. <code>born</code> is year-month-day and works out the age.</p>
+      </details>
+
+      <details><summary>Add a legend by hand</summary>
+        <div class="jcode"><pre id="jx4">{
+  "name": "Thierry Henry",
+  "legacy": true,
+  "pos": "Forward",
+  "nat": "France",
+  "years": "1994–2012",
+  "clubs": "Arsenal, Barcelona"
+}</pre><button class="jcopy" data-copy="jx4">Copy</button></div>
+      </details>
+
+      <details><summary>Get better eBay matches</summary>
+        <p>Search eBay with different words, for example without accents:</p>
+        <div class="jcode"><pre id="jx5">"ebay": "Pele",</pre><button class="jcopy" data-copy="jx5">Copy</button></div>
+        <p>Only count listings whose title contains certain words, for a common name:</p>
+        <div class="jcode"><pre id="jx6">"ebayMust": "Bruno Guimaraes",</pre><button class="jcopy" data-copy="jx6">Copy</button></div>
+      </details>
+
+      <details><summary>Catch more headlines</summary>
+        <p>Add other names the press uses for the player:</p>
+        <div class="jcode"><pre id="jx7">"aliases": ["Yamal", "Lamine"],</pre><button class="jcopy" data-copy="jx7">Copy</button></div>
+      </details>
+
+      <details><summary>Fix missing match results</summary>
+        <p>If a player's matches don't appear, their club may be spelled differently by football-data.org. Give the club's name as football-data.org spells it:</p>
+        <div class="jcode"><pre id="jx8">"team": "Tottenham Hotspur FC",</pre><button class="jcopy" data-copy="jx8">Copy</button></div>
+        <p class="hint">Clubs outside the 12 free competitions never get match results, only card prices and news.</p>
+      </details>
+
+      <details><summary>Remove a player</summary>
+        <p>Delete their whole block, from <code>{</code> to <code>}</code>, and the comma next to it. Their prices and photos are cleared on the next update.</p>
+      </details>
+
+      <details><summary>Check players.json for mistakes</summary>
+        <p>Select all the text in players.json on GitHub, copy it, and paste it here. The checker finds the problem and fixes curly quotes for you.</p>
+        <textarea id="jcheck" placeholder="Paste the whole of players.json here" style="min-height:140px;font:13px/1.45 ui-monospace,Menlo,monospace"></textarea>
+        <div class="btns"><button class="pri" id="jcheckb">Check</button><button id="jfixcopy" hidden>Copy fixed file</button></div>
+        <div class="msg" id="jmsg" role="status"></div>
+      </details>
+    </section>
     <p class="note">Sources: match results, goals and assists from <a href="https://www.football-data.org" target="_blank" rel="noopener noreferrer">football-data.org</a> (12 major competitions, free plan). Card prices are eBay UK <b>asking</b> prices collected every morning through the official eBay API, not sold prices. Market values were copied from Transfermarkt. Player photos come from Wikipedia (Wikimedia Commons). Card pictures are eBay listing photos. Headlines link to their original publishers. A rough guide for fun, not financial advice.</p>
   </div>
 </main>
@@ -396,12 +539,13 @@ a.xc:hover{border-color:var(--accent)}
 <section class="band prof" id="profile" hidden>
   <div class="wrap">
     <button class="back" id="back">← Players</button>
+    <div class="slab" id="slab"><div class="slabl"><span>Player Value Index</span><span id="slabg"></span></div>
     <div class="phead">
       <div class="ph" id="pph"></div>
       <div><h1 id="pname"></h1><div class="info" id="pinfo"></div></div>
       <div class="pv" id="pval"></div>
       <button class="starb" id="star" aria-pressed="false">☆ Add to watchlist</button>
-    </div>
+    </div></div>
     <div class="tiles" id="tiles"></div>
     <div class="panel">
       <div class="ghead"><h2>Graphs</h2>
@@ -422,7 +566,7 @@ a.xc:hover{border-color:var(--accent)}
         <div class="fig mid" id="fig2"><svg id="svg2" role="img" aria-label="Card price chart"></svg><div class="tip" id="tip2"></div></div>
         <div class="pick" id="pick" hidden></div>
         <div id="xtr" hidden></div>
-        <div id="setsblk"><h3 class="gt">Card sets</h3><p class="hint" style="color:var(--muted);font-size:14px;margin:0 0 10px">How each set's prices have moved, as a % change. Numbered cards are only compared with the same numbering, so a /10 never gets measured against a /99. Tap a set to open its graph, then pick Breakdown to see each numbering as its own line.</p><div class="sets" id="sets"></div></div>
+        <div id="setsblk"><h3 class="gt">Card sets</h3><p class="hint" style="color:var(--muted);font-size:14px;margin:0 0 10px">How each set's prices have moved, as a % change. Numbered cards are only compared with the same numbering, so a /10 never gets measured against a /99. Tap a set to open its graph, then pick Breakdown to see each numbering as its own line.</p><div class="brandrow" id="brands" role="group" aria-label="Filter sets by brand" hidden></div><div class="sets" id="sets"></div></div>
       </div>
       <div id="ovlv" hidden>
         <div class="signal" id="signal"></div>
@@ -465,7 +609,10 @@ const initials=n=>n.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join(''
 const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return h};
 const tick=p=>{const w=(p.name.split(/\s+/).pop()||p.name).normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase();return w.length<=6?w:w.slice(0,5)};
 const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:null;
-const phInner=p=>{const s=safeUrl(p.photo);return esc(initials(p.name))+(s?`<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'')};
+// Player photos: keep the head in the circle. Portraits are cropped from near the top; very tall (full-body) shots are zoomed onto the upper body.
+// players.json can override with "photoPos" (e.g. "50% 30%", how far down the picture to centre).
+const phInner=p=>{const s=safeUrl(p.photo),pos=/^[\d.]+% [\d.]+%$/.test(p.photoPos||'')?p.photoPos:'';return esc(initials(p.name))+(s?`<img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" onload="fitFace(this)"${pos?` data-pos="${pos}" style="object-position:${pos}"`:''}>`:'')};
+function fitFace(img){if(img.dataset.pos)return;const r=img.naturalHeight/img.naturalWidth;if(r>1.6)img.classList.add('tall');else if(r<0.9)img.classList.add('wide')}
 const posGroup=p=>{p=(p||'').toLowerCase();if(!p)return '';if(p.includes('goal'))return 'Goalkeeper';if(p.includes('back')||p.includes('defen')||p.includes('sweeper'))return 'Defender';if(p.includes('wing'))return 'Winger';if(p.includes('midfield'))return 'Midfielder';return 'Forward'};
 const NTAGS=['Transfer','Injury','Form','Contract','Market','Other'];
 
@@ -502,7 +649,7 @@ function build(){
     const snaps=(DB.snaps||{})[key]||{};let sg=0,sa=0,sp=0,any=false;
     for(const arr of Object.values(snaps)){const l=arr[arr.length-1];if(l){any=true;sg+=l.g||0;sa+=l.a||0;sp+=l.apps||0}}
     p.season=any?{g:sg,a:sa,apps:sp}:null;
-    const ph=(DB.photos||{})[key];p.photo=r.photo||ph?.src||null;p.photoPage=ph?.page||null;
+    const ph=(DB.photos||{})[key];p.photo=r.photo||ph?.src||null;p.photoPos=r.photoPos||null;p.photoPage=ph?.page||null;
     const e=(DB.ebay||{})[key]||{};p.hist=(e.hist||[]).filter(h=>h.med!=null);p.fams=e.fams||{};p.live=e.live||[];p.ebayAt=e.at;
     p.sold=(SOLD[key]||[]).map(x=>Array.isArray(x)?{d:x[0],p:x[1],c:x[2],f:x[3]||'Other cards'}:x).sort((a,b)=>a.d.localeCompare(b.d));
     return p;
@@ -519,7 +666,9 @@ function loadCards(p){
   return CF.get(p.key);
 }
 const tierNum=k=>{const m=k.match(/^(?:1\/1|\/(\d+))/);return (k.startsWith('1/1')?1:m?+m[1]:1e6)-(k.includes('auto')?.5:0)};
-const tierName=k=>k==='Unnumbered'?'Not numbered':k==='Unnumbered auto'?'Auto, not numbered':k.replace(/^\//,'Numbered /').replace(' auto',' auto');
+const tierName=k=>({'Unnumbered':'Not numbered','Unnumbered auto':'Auto, not numbered','Unnumbered RC':'Rookie, not numbered','Unnumbered RC auto':'Rookie auto, not numbered'})[k]||k.replace(/^\//,'Numbered /');
+const isRC=it=>/\b(rc|rookie|rookies|1st card|first card)\b/i.test((it.t||'')+' '+(it.c||''));
+const rcTag=it=>isRC(it)?'<span class="rc">RC</span> ':'';
 // Like-for-like set index: each day's change is the median change of the numberings seen on both days.
 function setSeries(p,fam){
   const days=p.cf?.days||{},ds=Object.keys(days).sort().filter(d=>days[d][fam]);
@@ -560,8 +709,9 @@ function playerSignal(p,days=90){
   const t0=NOWT-days*DAY,fv=formSeries(p).filter(x=>x.t>=t0),pv=priceSeries(p).filter(x=>x.t>=t0);
   const s=signalCore(fv,pv);return s?{...s,p}:null;
 }
-function legendsIndex(){
-  const L=P.filter(p=>p.legacy&&p.hist.length>=2);if(!L.length)return [];
+function legendsIndex(){return cardIndex(p=>p.legacy)}
+function cardIndex(keep){
+  const L=P.filter(p=>keep(p)&&p.hist.length>=2);if(!L.length)return [];
   const dates=[...new Set(L.flatMap(p=>p.hist.map(h=>h.d)))].sort();
   return dates.map(d=>{const t=TS(d),vals=L.map(p=>{const s=priceSeries(p),b=s[0].v,v=stepAt(s,t);return v!=null&&b?v/b*100:null}).filter(v=>v!=null);return vals.length?{t,d,v:avg(vals),n:vals.length}:null}).filter(Boolean);
 }
@@ -637,8 +787,22 @@ function sparkSVG(pts,color='var(--s3)'){
 }
 function dealsBoard(){
   const D=(DB.deals&&DB.deals.d===DB.updated?DB.deals.list:[]).filter(d=>BYKEY.has(d.k));
-  return `<div class="board"><h3>Possible deals<small>${D.length?`${D.length} today`:''}</small></h3><p class="hint">Listings 25% or more below that day's average for the same player, set and numbering. Always check the photo: it may be a different parallel or in worse condition.</p>
-    ${D.length?`<div class="lgrid">${D.slice(0,12).map(d=>`<a class="lcard" ${safeUrl(d.u)?`href="${esc(d.u)}" target="_blank" rel="noopener noreferrer"`:''}>${safeUrl(d.i)?`<img src="${esc(d.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg">No picture</span>'}<b>${esc(gbp(d.p))} <span class="deal">${d.off}% below avg</span></b><span class="lc">${esc(d.name)}</span><small>${esc(d.c)}</small><small>Average ${esc(gbp(d.med))} from ${d.cnt} listings</small></a>`).join('')}</div>`:'<div class="none">No deals found today. They are checked every morning.</div>'}</div>`;
+  return `<div class="board"><h3>Possible deals<small>${D.length?`${D.length} today`:''}</small></h3><p class="hint">Numbered cards 25% or more below the other listings with the same player, set, numbering and grade (raw vs PSA etc.). Unnumbered cards are left out because base cards and parallels mix too much. Always check the photo.</p>
+    ${D.length?`<div class="lgrid">${D.slice(0,12).map(d=>`<a class="lcard" ${safeUrl(d.u)?`href="${esc(d.u)}" target="_blank" rel="noopener noreferrer"`:''}>${safeUrl(d.i)?`<img src="${esc(d.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg">No picture</span>'}<b>${esc(gbp(d.p))} <span class="deal">${d.off}% below avg</span></b><span class="lc">${esc(d.name)}</span><small>${rcTag(d)}${esc(d.c)}</small><small>Others like it: ${esc(gbp(d.med))} (${d.cnt} listings)</small></a>`).join('')}</div>`:'<div class="none">No deals found today. They are checked every morning.</div>'}</div>`;
+}
+function drawHero(){
+  const fig=$('hfig');if(!fig||!fig.offsetParent)return;
+  const MI=cardIndex(()=>true),last=MI.at(-1);
+  if(!last||MI.length<2){$('hnum').innerHTML=last?`<b>${last.v.toFixed(1)}</b><span class="flat">Day one. The line starts tomorrow.</span>`:'';empty(fig,$('hsvg'),'The index draws itself once there are two days of card prices.');return}
+  const t1=last.t,t0=Math.max(MI[0].t,t1-mPeriod*DAY),vis=MI.filter(p=>p.t>=t0-DAY),base=stepAt(MI,t0)??vis[0].v,c=(last.v/base-1)*100;
+  $('hnum').innerHTML=`<b>${last.v.toFixed(1)}</b><span class="${dir(c)}">${esc(pct(c))}</span><span class="flat">over ${esc(PERIODS.find(x=>x[0]===mPeriod)[1])}</span>`;
+  const vv=vis.map(p=>p.v),nz=nice(Math.min(...vv)*.98,Math.max(...vv)*1.02,4);
+  plot($('hsvg'),$('htip'),{L:44,view:[t0,t1],lo:nz.lo,hi:nz.hi,ticks:nz.t,fmt:v=>v.toFixed(0),layers:[
+    {kind:'band',pts:MI.map(p=>({...p,lo:nz.lo,hi:p.v})),color:'url(#hgold)'},
+    {kind:'line',pts:MI,color:'var(--gold)',w:2.5}],
+    hover:MI.map(q=>({t:q.t,v:q.v,html:`${esc(fmtDate(q.d))}<br><b>${q.v.toFixed(1)}</b><br>${q.n} player${q.n===1?'':'s'} priced`}))});
+  const sv=$('hsvg');sv.insertAdjacentHTML('afterbegin','<defs><linearGradient id="hgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b949"/><stop offset="1" stop-color="#e9b949" stop-opacity="0"/></linearGradient></defs>');
+  sv.querySelector('path[fill="url(#hgold)"]')?.setAttribute('opacity','.32');
 }
 function renderMarket(){
   const priced=P.filter(p=>p.hist.length);
@@ -663,8 +827,12 @@ function renderMarket(){
   const leagues=[...new Set(P.map(p=>p.league).filter(Boolean))];
   const chips=[['all','All players'],...(P.some(p=>p.legacy)?[['ret','Legends']]:[]),['u21','Under 21'],['wing','Wingers'],['fwd','Forwards'],['v100','£100m+'],...leagues.slice(0,4).map(l=>['lg:'+l,l])];
   $('market').innerHTML=`
-    <div class="mhead"><div><h2>Markets</h2><p>${DB.updated?`Updated automatically ${esc(fmtDate(DB.updated))}. `:'Waiting for the first daily update. '}Card prices are typical eBay UK asking prices.</p></div>
-      <div class="pchips" role="group" aria-label="Period">${PERIODS.map(([d,l])=>`<button data-per="${d}" class="${d===mPeriod?'on':''}">${l}</button>`).join('')}</div></div>
+    <section class="hero">
+      <div class="hhead"><div><h2>Card market index</h2><p>The average card price of all ${priced.length} priced players, where 100 is each player's price on the day tracking began. ${DB.updated?`Updated ${esc(fmtDate(DB.updated))}.`:'Waiting for the first daily update.'}</p></div>
+        <div class="pchips" role="group" aria-label="Period">${PERIODS.map(([d,l])=>`<button data-per="${d}" class="${d===mPeriod?'on':''}">${l}</button>`).join('')}</div></div>
+      <div class="hnum" id="hnum"></div>
+      <div class="fig hfig" id="hfig"><svg id="hsvg" role="img" aria-label="Card market index chart"></svg><div class="tip" id="htip"></div></div>
+    </section>
     <div class="stats">
       <div class="stat"><span>Players priced</span><b>${priced.length}</b><i>${listings.toLocaleString('en-GB')} eBay listings today</i></div>
       <div class="stat"><span>Rising · falling (${per})</span><b><span class="up">${ups.length}</span> · <span class="down">${downs.length}</span></b><i>${moves.length-ups.length-downs.length} unchanged</i></div>
@@ -688,7 +856,9 @@ function renderMarket(){
       ${hl.length?`<ul class="news">${hl.slice(0,8).map(n=>`<li data-go="${esc(n.p.key)}"><span class="tag ${n.t}">${esc(n.tag)}</span><span class="hl">${esc(n.h)}</span><span class="when">${esc(fmtDate(n.d))}</span></li>`).join('')}</ul>`:'<div class="none">Headlines appear as prices and results build up.</div>'}</div>
     <div class="home"><h2>Find a player</h2><p>${P.length} players in the index. Jump straight to a group:</p>
       <div class="chips">${chips.map(c=>`<button data-chip="${esc(c[0])}">${esc(c[1])}</button>`).join('')}</div></div>`;
+  drawHero();heroRO.disconnect();if($('hfig'))heroRO.observe($('hfig'));
 }
+const heroRO=new ResizeObserver(()=>drawHero());
 document.addEventListener('click',e=>{
   const per=e.target.closest('[data-per]');if(per){mPeriod=+per.dataset.per;renderMarket();return}
   const ch=e.target.closest('[data-chip]');if(ch){chipGo(ch.dataset.chip);return}
@@ -719,6 +889,7 @@ function renderData(){
   $('srcs').innerHTML=`<tr><th>What</th><th>Source</th><th>Status</th><th>Last run</th></tr>`+rows.map(([k,w,src])=>{const s=S[k];return `<tr><td class="nm">${w}</td><td>${src}</td><td class="${s?(s.ok?'up':'old'):'old'}" style="white-space:normal">${s?esc(s.msg):'Not run yet'}</td><td>${s?esc(fmtDate(s.at)):'—'}</td></tr>`}).join('');
   const repo=location.hostname.endsWith('github.io')?`https://github.com/${location.hostname.split('.')[0]}/${location.pathname.split('/').filter(Boolean)[0]||''}/edit/main/players.json`:'https://github.com';
   $('ghedit').href=repo;
+  guideInit();
 }
 let DRAFT=null;const DRAFT_LEG=new Set();
 const draftList=()=>DRAFT||(DRAFT=RAW.map(r=>({...r})));
@@ -769,6 +940,7 @@ function renderProfile(){
   const p=prof;renderTape();
   $('pph').style.background=`hsl(${hue(p.name)} 55% 38%)`;$('pph').innerHTML=phInner(p);
   $('pname').innerHTML=esc(p.name)+(p.legacy?'<span class="retb">Legend</span>':'');
+  {const s0=priceSeries(p),c0=chgOf(s0,30);$('slabg').innerHTML=s0.length?`Cards ${esc(gbp(s0.at(-1).v))} <span class="${dir(c0)}">${c0!=null?esc(pct(c0)):''}</span>`:(p.legacy?'Legend':'')}
   const w=WATCH.has(p.key);$('star').className='starb'+(w?' on':'');$('star').textContent=w?'★ On your watchlist':'☆ Add to watchlist';$('star').setAttribute('aria-pressed',w);
   const nats=[p.nat,p.nat2].filter(Boolean);
   $('pinfo').innerHTML=[p.pos&&`<span>${esc(p.pos)}</span>`,nats.length&&`<span>${nats.map(n=>`<span class="flag">${flag(n)}</span> ${esc(n)}`).join(' · ')}</span>`,p.legacy?(p.years&&`<span>${esc(p.years)}</span>`):p.club&&`<span>${esc(p.club)}${p.league?' · '+esc(p.league):''}</span>`,p.age!=null&&`<span>Age ${esc(p.age)}</span>`].filter(Boolean).join('');
@@ -802,12 +974,14 @@ function renderProfile(){
 let lmore=24;
 function renderListings(){
   const p=prof,cf=p.cf,fam=famSel();
-  const day=cf?.days?.[cf?.at]||{};
-  let L=cf?Object.entries(cf.items||{}).filter(([,it])=>it.b===cf.at).map(([id,it])=>{const g=day[it.f]?.[it.n],off=g&&g[1]>=3?Math.round((1-it.h.at(-1)[1]/g[0])*100):null;return {id,...it,p:it.h.at(-1)[1],med:g?.[0],off}}):(p.live||[]).map(x=>({...x}));
+  let L=cf?Object.entries(cf.items||{}).filter(([,it])=>it.b===cf.at).map(([id,it])=>({id,...it,p:it.h.at(-1)[1],off:null})):(p.live||[]).map(x=>({...x}));
+  // same rule as the daily update: numbered cards only, vs 3+ other listings with the same set, numbering and grade
+  const grp=new Map();L.forEach(x=>{if(!x.n||/^(Unnumbered|1\/1)/.test(x.n))return;const k=x.f+'|'+x.n+'|'+((x.c||'').match(/\b(?:PSA|BGS|CGC|SGC) [\d.]+$|Raw$/)||['Raw'])[0];if(!grp.has(k))grp.set(k,[]);grp.get(k).push(x)});
+  grp.forEach(g=>{if(g.length<4)return;g.forEach(x=>{const m=median(g.filter(y=>y!==x).map(y=>y.p));x.off=Math.round((1-x.p/m)*100);x.med=m})});
   const all=L.length;if(fam)L=L.filter(x=>x.f===fam);
   const ls=$('lsort').value;L.sort(ls==='low'?(a,b)=>a.p-b.p:ls==='deal'?(a,b)=>(b.off??-999)-(a.off??-999):ls==='new'?(a,b)=>(b.a||'').localeCompare(a.a||'')||b.p-a.p:(a,b)=>b.p-a.p);
-  $('lhint').innerHTML=cf===null?'Loading listings…':all?`${L.length} matching listing${L.length===1?'':'s'}${fam?` in ${esc(fam)}`:''} at the last update (${esc(fmtDate(cf?.at||p.ebayAt))}). A green tag means 25% or more below the average for the same set and numbering that day: check it really is the same card. Asking prices, not sales. Lots, packs and memorabilia are filtered out.${fam?' Pick "All cards" above to see every set.':''}`:'No listings yet. They are fetched every morning.';
-  $('llist').innerHTML=L.slice(0,lmore).map(x=>`<a class="lcard" ${safeUrl(x.u)?`href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"`:''}>${safeUrl(x.i)?`<img src="${esc(x.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg">No picture</span>'}<b>${esc(gbp(x.p))}${x.off>=25?` <span class="deal">${x.off}% below avg</span>`:x.off!=null&&x.off<=-50?` <span class="pricey">${-x.off}% above avg</span>`:''}</b>${cf&&x.a===cf.at&&Object.keys(cf.days||{}).length>1?'<small class="newb">New today</small>':''}<span class="lc">${esc(x.c)}</span><small>${esc(x.f)}${x.n?' · '+esc(tierName(x.n)):''}</small></a>`).join('');
+  $('lhint').innerHTML=cf===null?'Loading listings…':all?`${L.length} matching listing${L.length===1?'':'s'}${fam?` in ${esc(fam)}`:''} at the last update (${esc(fmtDate(cf?.at||p.ebayAt))}). A green tag means a numbered card 25% or more below the other listings with the same set, numbering and grade: check the photo, it may be a different colour parallel. Asking prices, not sales. Lots, packs and memorabilia are filtered out.${fam?' Pick "All cards" above to see every set.':''}`:'No listings yet. They are fetched every morning.';
+  $('llist').innerHTML=L.slice(0,lmore).map(x=>`<a class="lcard" ${safeUrl(x.u)?`href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"`:''}>${safeUrl(x.i)?`<img src="${esc(x.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg">No picture</span>'}<b>${esc(gbp(x.p))}${x.off>=25?` <span class="deal">${x.off}% below avg</span>`:x.off!=null&&x.off<=-50?` <span class="pricey">${-x.off}% above avg</span>`:''}</b>${cf&&x.a===cf.at&&Object.keys(cf.days||{}).length>1?'<small class="newb">New today</small>':''}<span class="lc">${rcTag(x)}${esc(x.c)}</span><small>${esc(x.f)}${x.n?' · '+esc(tierName(x.n)):''}</small></a>`).join('');
   $('lmore').hidden=L.length<=lmore;$('lmore').textContent=`Show more (${L.length-lmore} left)`;
 }
 $('lmore').addEventListener('click',()=>{lmore+=48;renderListings()});
@@ -885,12 +1059,22 @@ function plot(svg,tip,o){
   svg.onpointerdown=e=>{if(!hv.length)return;const b=near(e);show(b);if(b?.pick&&o.onpick)o.onpick(b.pick)};
   svg.onpointerleave=e=>{if(e.pointerType==='touch')return;tip.style.display='none';svg.querySelector('.xh')?.setAttribute('visibility','hidden');svg.querySelector('.hd')?.setAttribute('visibility','hidden')};
 }
+const BRANDS=['Topps','Panini','Futera','Upper Deck','Club Legacyz'];
+const brandOf=f=>BRANDS.find(b=>f.startsWith(b))||'Other';
+let setBrand='';
 function renderSets(){
-  const fams=Object.entries(prof.fams).filter(([,a])=>a.length).sort((a,b)=>b[1].at(-1).n-a[1].at(-1).n);
+  const allF=Object.entries(prof.fams).filter(([,a])=>a.length).sort((a,b)=>b[1].at(-1).n-a[1].at(-1).n);
+  const bc=new Map();allF.forEach(([f])=>{const b=brandOf(f);bc.set(b,(bc.get(b)||0)+1)});
+  if(setBrand&&!bc.has(setBrand))setBrand='';
+  const order=[...BRANDS,'Other'].filter(b=>bc.has(b));
+  $('brands').hidden=order.length<2;
+  $('brands').innerHTML=`<button data-brand="" class="${setBrand?'':'on'}" aria-pressed="${!setBrand}">All brands <span>${allF.length}</span></button>`+order.map(b=>`<button data-brand="${esc(b)}" class="${setBrand===b?'on':''}" aria-pressed="${setBrand===b}">${esc(b)} <span>${bc.get(b)}</span></button>`).join('');
+  const fams=allF.filter(([f])=>!setBrand||brandOf(f)===setBrand);
   $('setsblk').hidden=fams.length<1;const cf=famSel();
   $('sets').innerHTML=fams.map(([f,arr])=>{const pts=setSeries(prof,f),c=chgOf(pts,30),l=arr.at(-1),day=prof.cf?.days?.[l.d]?.[f],nt=day?Object.keys(day).length:0;
     return `<button class="setc ${cf===f?'on':''}" data-set="${esc(f)}"><b>${esc(f)}</b><span class="sn"><strong class="${dir(c)}">${c!=null?esc(pct(c)):'—'}</strong><span class="flat">${c!=null?'30D':'new'}</span></span>${sparkSVG(pts)}<small>${l.n} listing${l.n===1?'':'s'} today${nt?` · ${nt} numbering${nt===1?'':'s'}`:''} · ${pts.length} day${pts.length===1?'':'s'} tracked</small></button>`}).join('');
 }
+$('brands').addEventListener('click',e=>{const b=e.target.closest('[data-brand]');if(!b)return;setBrand=b.dataset.brand;renderSets()});
 $('sets').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;$('pcard').value=$('pcard').value===b.dataset.set?'':b.dataset.set;pick=null;lmore=24;drawChart();renderListings();$('fig2').scrollIntoView({behavior:'smooth',block:'center'})});
 function fillCards(){
   const el=$('pcard'),v=el.value,fams=Object.entries(prof.fams).filter(([,a])=>a.length).map(([f,a])=>[f,a.at(-1).n]).sort((a,b)=>b[1]-a[1]);
@@ -899,7 +1083,7 @@ function fillCards(){
 }
 function drawChart(){
   if(!prof||$('profile').hidden)return;
-  if(viewFor!==prof){viewFor=prof;view=null;rangeSel='all';$('pcard').value='';pick=null;hidT.clear();smode='pct';lmore=24}
+  if(viewFor!==prof){viewFor=prof;view=null;rangeSel='all';$('pcard').value='';pick=null;hidT.clear();smode='pct';lmore=24;setBrand=''}
   fillCards();
   const S=series(),bd=allBounds(S),leg=prof.legacy;
   const vm=leg?'sep':vmode;$('vmode').hidden=leg;$('perfblk').hidden=leg;
@@ -930,7 +1114,7 @@ function drawChart(){
   } else drawOverlay(S,inV);
   if(any)drawOverview(S,...bd);
 }
-const listHov=(q,extra='')=>({t:q.t,v:q.v,pick:q,html:`${safeUrl(q.it.i)?`<img class="tim" src="${esc(q.it.i)}" alt="" referrerpolicy="no-referrer">`:''}<div class="tt">${esc(fmtDate(q.d))} · ${q.k?'price changed to':'listed at'}<br><b>${esc(gbp(q.v))}</b>${extra}<br>${esc(q.it.c)}<br><small>Tap the dot for the listing</small></div>`});
+const listHov=(q,extra='')=>({t:q.t,v:q.v,pick:q,html:`${safeUrl(q.it.i)?`<img class="tim" src="${esc(q.it.i)}" alt="" referrerpolicy="no-referrer">`:''}<div class="tt">${esc(fmtDate(q.d))} · ${q.k?'price changed to':'listed at'}<br><b>${esc(gbp(q.v))}</b>${extra}<br>${rcTag(q.it)}${esc(q.it.c)}<br><small>Tap the dot for the listing</small></div>`});
 function logTicks(src){const mn=Math.min(...src),mx=Math.max(...src),lo=10**Math.floor(Math.log10(mn)),hi=10**Math.ceil(Math.log10(mx)),t=[];for(let e=lo;e<=hi;e*=10)[1,2,5].forEach(k=>{const v=e*k;if(v>=lo&&v<=hi&&v>=mn/2.5&&v<=mx*2.5)t.push(v)});return {lo:Math.max(lo,Math.min(...t,mn)*.8),hi:Math.min(hi,Math.max(...t,mx)*1.2),t}}
 function moneyScale(src){const mn=Math.min(...src),mx=Math.max(...src),useLog=mx/mn>8;return {useLog,nz:useLog?logTicks(src):nice(Math.max(0,mn*.9),mx*1.05,4)}}
 // The card graphs start on the first day card data exists, so a short price history isn't squashed into the corner.
@@ -998,7 +1182,7 @@ function renderExtremes(inV){
   }
   if(!groups.size){el.hidden=false;el.innerHTML=`<h3 class="gt">Cheapest and most expensive</h3><p class="hint">No listings in the dates shown.</p>`;return}
   const rows=[...groups.entries()].sort((a,b)=>byNum?tierNum(b[0])-tierNum(a[0]):b[1].n-a[1].n);
-  const cell=(x,lab)=>{const u=safeUrl(x.it.u),live=x.it.b===cf.at;return `<${u?`a href="${esc(u)}" target="_blank" rel="noopener noreferrer"`:'div'} class="xc">${safeUrl(x.it.i)?`<img src="${esc(x.it.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg"></span>'}<span><small>${lab}</small><b>${esc(gbp(x.v))}</b><span class="lc">${esc(x.it.c)}</span><small>${live?'still listed':'ended · last seen '+esc(fmtDate(x.it.b))}</small></span></${u?'a':'div'}>`};
+  const cell=(x,lab)=>{const u=safeUrl(x.it.u),live=x.it.b===cf.at;return `<${u?`a href="${esc(u)}" target="_blank" rel="noopener noreferrer"`:'div'} class="xc">${safeUrl(x.it.i)?`<img src="${esc(x.it.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="noimg"></span>'}<span><small>${lab}</small><b>${esc(gbp(x.v))}</b><span class="lc">${rcTag(x.it)}${esc(x.it.c)}</span><small>${live?'still listed':'ended · last seen '+esc(fmtDate(x.it.b))}</small></span></${u?'a':'div'}>`};
   el.hidden=false;
   el.innerHTML=`<h3 class="gt">Cheapest and most expensive${fam?` · ${esc(fam)}`:''}</h3><p class="hint" style="color:var(--muted);font-size:14px;margin:0 0 10px">${fam?'For each numbering':'For each set'}, among listings seen in the dates shown. Tap a card to open it on eBay.</p>`+
     rows.map(([k,g])=>`<div class="xrow"><div class="xh"><b>${esc(byNum?tierName(k):k)}</b><small>${g.n} listing${g.n===1?'':'s'}</small></div><div class="xpair">${cell(g.lo,'Cheapest')}${g.hi.id!==g.lo.id?cell(g.hi,'Most expensive'):''}</div></div>`).join('');
@@ -1007,7 +1191,7 @@ function renderPick(){
   const el=$('pick');if(!pick||!prof){el.hidden=true;return}
   const it=pick.it,u=safeUrl(it.u),live=prof.cf&&it.b===prof.cf.at;
   el.hidden=false;
-  el.innerHTML=`${safeUrl(it.i)?`<img src="${esc(it.i)}" alt="Listing picture" referrerpolicy="no-referrer">`:''}<div><b>${esc(gbp(it.h.at(-1)[1]))}</b> <span class="flat">${live?'still listed':'no longer listed, last seen '+esc(fmtDate(it.b))}</span><p class="lc">${esc(it.c)}</p><p class="flat" style="font-size:13px;margin:0 0 6px">${esc(it.t)}</p><p style="font-size:14px;margin:0 0 8px">${esc(it.f)}${it.n?' · '+esc(tierName(it.n)):''} · first seen ${esc(fmtDate(it.a))}${it.h.length>1?' · price history '+(it.h.length>6?'… ':'')+it.h.slice(-6).map(([d,v])=>`${esc(gbp(v))} (${esc(fmtDate(d).replace(/ \d{4}$/,''))})`).join(' → '):''}</p>${u?`<a class="btnlink" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open on eBay</a>`:''} <button class="xbtn" id="pickx" aria-label="Close">Close</button></div>`;
+  el.innerHTML=`${safeUrl(it.i)?`<img src="${esc(it.i)}" alt="Listing picture" referrerpolicy="no-referrer">`:''}<div><b>${esc(gbp(it.h.at(-1)[1]))}</b> <span class="flat">${live?'still listed':'no longer listed, last seen '+esc(fmtDate(it.b))}</span><p class="lc">${rcTag(it)}${esc(it.c)}</p><p class="flat" style="font-size:13px;margin:0 0 6px">${esc(it.t)}</p><p style="font-size:14px;margin:0 0 8px">${esc(it.f)}${it.n?' · '+esc(tierName(it.n)):''} · first seen ${esc(fmtDate(it.a))}${it.h.length>1?' · price history '+(it.h.length>6?'… ':'')+it.h.slice(-6).map(([d,v])=>`${esc(gbp(v))} (${esc(fmtDate(d).replace(/ \d{4}$/,''))})`).join(' → '):''}</p>${u?`<a class="btnlink" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open on eBay</a>`:''} <button class="xbtn" id="pickx" aria-label="Close">Close</button></div>`;
   $('pickx').onclick=()=>{pick=null;renderPick()};
 }
 function drawOverlay(S,inV){
@@ -1103,6 +1287,47 @@ function parse(text){
 }
 
 load();
+
+// Player header behaves like a graded card slab: it tilts and the foil catches the light under your finger or cursor.
+(()=>{const el=$('slab'),rm=matchMedia('(prefers-reduced-motion: reduce)');if(!el)return;
+  const mv=e=>{const b=el.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),y=Math.min(1,Math.max(0,(e.clientY-b.top)/b.height));
+    el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');
+    if(!rm.matches){el.style.setProperty('--rx',((.5-y)*6).toFixed(2)+'deg');el.style.setProperty('--ry',((x-.5)*8).toFixed(2)+'deg')}el.classList.add('lit')};
+  const off=()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg');el.classList.remove('lit')};
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerdown',mv);el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off);})();
+
+// ---------- players.json guide
+const copyEl=async(id,btn)=>{const t=$(id).textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($(id));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);btn.textContent='Selected, now copy'}setTimeout(()=>btn.textContent='Copy',1600)};
+$('jguide').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copyEl(b.dataset.copy,b)});
+function guideInit(){
+  document.querySelectorAll('.ghlink').forEach(a=>a.href=$('ghedit').href);
+  const withPh=P.filter(p=>p.photo),cur=$('pcsel').value;
+  $('pcsel').innerHTML=withPh.length?withPh.map(p=>`<option value="${esc(p.key)}">${esc(p.name)}</option>`).join(''):'<option value="">No players have photos yet</option>';
+  if(cur&&withPh.some(p=>p.key===cur))$('pcsel').value=cur;
+  pcLoad();
+}
+function pcLoad(){const p=BYKEY.get($('pcsel').value);if(!p){$('pcph').innerHTML=$('pcph2').innerHTML='';$('pcout').textContent='';return}
+  const m=(p.photoPos||'').match(/^([\d.]+)% ([\d.]+)%$/);$('pcx').value=m?m[1]:50;$('pcy').value=m?m[2]:12;pcDraw()}
+function pcDraw(){const p=BYKEY.get($('pcsel').value);if(!p)return;const pos=`${$('pcx').value}% ${$('pcy').value}%`;
+  ['pcph','pcph2'].forEach(id=>{$(id).style.background=`hsl(${hue(p.name)} 55% 38%)`;$(id).innerHTML=`${esc(initials(p.name))}<img src="${esc(p.photo)}" alt="" referrerpolicy="no-referrer" style="object-position:${pos}">`});
+  $('pcyv').textContent=$('pcy').value+'%';$('pcxv').textContent=$('pcx').value+'%';
+  $('pcout').textContent=`"photoPos": "${pos}",`}
+['pcx','pcy'].forEach(id=>$(id).addEventListener('input',pcDraw));$('pcsel').addEventListener('change',pcLoad);
+let jfixed='';
+$('jcheckb').addEventListener('click',()=>{
+  let t=$('jcheck').value.trim();$('jfixcopy').hidden=true;
+  if(!t){$('jmsg').textContent='Paste the file first.';return}
+  const fixed=t.replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/,(\s*[}\]])/g,'$1'),changed=fixed!==t;
+  try{const j=JSON.parse(fixed),list=Array.isArray(j)?j:j.players;if(!Array.isArray(list))throw new Error('The file needs a "players" list.');
+    const bad=list.findIndex(x=>!x||typeof x.name!=='string'||!x.name.trim());
+    if(bad>=0){$('jmsg').textContent=`Player number ${bad+1} has no "name".`;return}
+    jfixed=JSON.stringify(Array.isArray(j)?{players:list}:j,null,1);
+    $('jmsg').textContent=`Looks good: ${list.length} players.${changed?' Curly quotes or extra commas were found and fixed. Copy the fixed file and paste it over players.json on GitHub.':''}`;$('jfixcopy').hidden=!changed;
+  }catch(e){const m=String(e.message).match(/position (\d+)/),pos=m?+m[1]:null;let where='';
+    if(pos!=null){const before=fixed.slice(0,pos),line=before.split('\n').length,txt=fixed.split('\n')[line-1]||'';where=` Around line ${line}: ${txt.trim().slice(0,80)}`}
+    $('jmsg').textContent=`There's a mistake.${where} Usually it's a missing or extra comma, or a missing quote mark.`}
+});
+$('jfixcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(jfixed);$('jmsg').textContent+=' Copied.'}catch(e){$('jcheck').value=jfixed;$('jcheck').select()}});
 </script>
 </body>
 </html>
